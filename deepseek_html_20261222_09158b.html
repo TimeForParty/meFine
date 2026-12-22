@@ -1,0 +1,2986 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#08080d">
+<title>meFine — Social Network</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg-0: #08080d; --bg-1: #0e0e16; --bg-2: #15151f; --bg-3: #1c1c28; --bg-4: #252533;
+  --bg-glass: rgba(20, 20, 32, 0.72);
+  --txt-0: #f0f0f8; --txt-1: #a8a8c0; --txt-2: #6b6b85; --txt-3: #454558;
+  --accent: #6366f1; --accent-2: #8b5cf6; --accent-hover: #7c7ff5;
+  --accent-glow: rgba(99, 102, 241, 0.35);
+  --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
+  --gold: #fbbf24; --gold-2: #f59e0b;
+  --blue: #3b82f6;
+  --border: rgba(255, 255, 255, 0.06); --border-strong: rgba(255, 255, 255, 0.1);
+  --radius-s: 8px; --radius-m: 12px; --radius-l: 16px; --radius-xl: 24px;
+  --shadow-1: 0 2px 8px rgba(0,0,0,0.3); --shadow-2: 0 8px 24px rgba(0,0,0,0.4);
+  --shadow-3: 0 16px 48px rgba(0,0,0,0.5);
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+}
+[data-theme="light"] {
+  --bg-0: #f5f5fa; --bg-1: #ffffff; --bg-2: #f0f0f7; --bg-3: #e8e8f2; --bg-4: #dcdce8;
+  --bg-glass: rgba(255, 255, 255, 0.72);
+  --txt-0: #1a1a2e; --txt-1: #4a4a6a; --txt-2: #8a8aa8; --txt-3: #b0b0c8;
+  --border: rgba(0, 0, 0, 0.06); --border-strong: rgba(0, 0, 0, 0.1);
+  --shadow-1: 0 2px 8px rgba(0,0,0,0.08); --shadow-2: 0 8px 24px rgba(0,0,0,0.12);
+  --shadow-3: 0 16px 48px rgba(0,0,0,0.16);
+}
+html, body {
+  height: 100%; font-family: var(--font); background: var(--bg-0); color: var(--txt-0);
+  overflow: hidden; -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+body::before {
+  content: ''; position: fixed; inset: -50%; pointer-events: none; z-index: 0;
+  background: radial-gradient(circle at 25% 25%, rgba(99,102,241,0.1), transparent 35%),
+              radial-gradient(circle at 75% 75%, rgba(139,92,246,0.08), transparent 35%);
+  animation: float-bg 24s ease-in-out infinite;
+}
+@keyframes float-bg { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(2%,-2%) scale(1.05); } 66% { transform: translate(-2%,2%) scale(.98); } }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg-4); border-radius: 4px; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, textarea, select { font-family: inherit; border: none; outline: none; background: none; color: inherit; font-size: 16px; }
+
+/* ===== AUTH ===== */
+.auth-screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--bg-0); z-index: 999; padding: 20px; padding-top: calc(20px + var(--sat)); padding-bottom: calc(20px + var(--sab)); }
+.auth-screen::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 20% 30%, rgba(99,102,241,.25), transparent 45%), radial-gradient(circle at 80% 70%, rgba(236,72,153,.2), transparent 45%); animation: auth-bg 15s ease-in-out infinite; }
+@keyframes auth-bg { 0%,100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.1) rotate(5deg); } }
+.auth-card { position: relative; width: 100%; max-width: 420px; background: var(--bg-2); border: 1px solid var(--border-strong); border-radius: var(--radius-xl); padding: 36px 32px; box-shadow: 0 32px 80px rgba(0,0,0,.5); animation: auth-in .6s var(--ease-spring); }
+@keyframes auth-in { from { opacity: 0; transform: scale(.9) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.auth-logo { font-size: 40px; font-weight: 800; letter-spacing: -.04em; text-align: center; background: linear-gradient(135deg, var(--txt-0), var(--accent), var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 6px; }
+.auth-logo span { font-weight: 400; }
+.auth-sub { text-align: center; font-size: 13px; color: var(--txt-2); margin-bottom: 24px; }
+.auth-tabs { display: flex; background: var(--bg-1); border-radius: var(--radius-m); padding: 4px; margin-bottom: 20px; }
+.auth-tab { flex: 1; padding: 10px; border-radius: var(--radius-s); font-size: 13px; font-weight: 600; color: var(--txt-2); transition: all .2s; }
+.auth-tab.active { background: var(--bg-3); color: var(--txt-0); }
+.auth-form { display: flex; flex-direction: column; gap: 10px; }
+.auth-form input { width: 100%; padding: 14px 16px; background: var(--bg-1); border: 1px solid var(--border); border-radius: var(--radius-m); font-size: 16px; color: var(--txt-0); transition: border-color .2s, box-shadow .2s; }
+.auth-form input::placeholder { color: var(--txt-2); }
+.auth-form input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+.auth-submit { padding: 14px; border-radius: var(--radius-m); font-size: 15px; font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: white; transition: transform .15s; margin-top: 6px; }
+.auth-submit:active { transform: translateY(0); }
+.auth-error { padding: 10px 14px; background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.3); border-radius: var(--radius-s); font-size: 12px; color: #fca5a5; margin-bottom: 12px; display: none; }
+.auth-error.visible { display: block; animation: shake .4s; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.auth-hint { text-align: center; font-size: 11px; color: var(--txt-3); margin-top: 20px; padding: 10px; background: var(--bg-1); border-radius: var(--radius-s); line-height: 1.6; }
+.auth-hint code { color: var(--accent-hover); font-family: monospace; }
+
+/* ===== LAYOUT ===== */
+#app { position: relative; z-index: 1; display: flex; height: 100vh; height: 100dvh; width: 100vw; overflow: hidden; }
+#app.hidden { display: none; }
+
+/* ===== RAIL ===== */
+.rail { width: 72px; background: var(--bg-1); border-right: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; padding: 12px 0; gap: 8px; flex-shrink: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; padding-top: calc(12px + var(--sat)); padding-bottom: calc(12px + var(--sab)); }
+.rail::-webkit-scrollbar { display: none; }
+.rail-btn { position: relative; width: 48px; height: 48px; border-radius: 16px; background: var(--bg-3); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: var(--txt-0); transition: border-radius .25s var(--ease-spring), background .2s; flex-shrink: 0; }
+.rail-btn:hover { border-radius: 14px; background: var(--accent); }
+.rail-btn.active { border-radius: 14px; background: var(--accent); }
+.rail-btn.active::before { content: ''; position: absolute; left: -12px; top: 50%; transform: translateY(-50%); width: 4px; height: 24px; background: var(--txt-0); border-radius: 0 4px 4px 0; }
+.rail-btn .badge { position: absolute; bottom: -2px; right: -2px; min-width: 18px; height: 18px; padding: 0 5px; background: var(--danger); color: white; font-size: 11px; font-weight: 700; border-radius: 9px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-1); }
+.rail-divider { width: 32px; height: 2px; background: var(--border-strong); border-radius: 1px; margin: 4px 0; flex-shrink: 0; }
+.rail-btn.add-server { color: var(--success); background: transparent; border: 2px dashed var(--border-strong); font-size: 24px; }
+.rail-btn.add-server:hover { background: var(--success); color: white; border-style: solid; border-color: var(--success); }
+.rail-btn.market-btn { background: linear-gradient(135deg, #fbbf24, #f59e0b, #ec4899); background-size: 200% 200%; animation: market-shimmer 4s ease infinite; color: white; }
+@keyframes market-shimmer { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+/* ===== SIDEBAR ===== */
+.sidebar { width: 260px; background: var(--bg-2); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden; padding-top: var(--sat); padding-bottom: var(--sab); }
+.sidebar-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.brand-name { font-size: 17px; font-weight: 800; letter-spacing: -.03em; background: linear-gradient(135deg, var(--txt-0), var(--accent), var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.1; }
+.brand-name span { font-weight: 400; }
+.brand-context { font-size: 11px; color: var(--txt-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon-btn { width: 36px; height: 36px; border-radius: var(--radius-s); display: flex; align-items: center; justify-content: center; color: var(--txt-1); font-size: 16px; transition: background .2s, color .2s; }
+.icon-btn:hover { background: var(--bg-4); color: var(--txt-0); }
+.icon-btn:active { transform: scale(.95); }
+.search-box { padding: 10px 12px; }
+.search-box input { width: 100%; padding: 8px 12px; background: var(--bg-1); border: 1px solid var(--border); border-radius: var(--radius-s); font-size: 14px; color: var(--txt-0); transition: border-color .2s; }
+.search-box input::placeholder { color: var(--txt-2); }
+.search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+.sidebar-list { flex: 1; overflow-y: auto; padding: 4px 8px 8px; }
+.sidebar-section { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--txt-2); padding: 12px 8px 6px; }
+.channel-item { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-s); cursor: pointer; transition: background .15s; color: var(--txt-1); font-size: 14px; }
+.channel-item:hover { background: var(--bg-3); color: var(--txt-0); }
+.channel-item.active { background: var(--bg-4); color: var(--txt-0); font-weight: 600; }
+.channel-item .channel-icon { color: var(--txt-2); font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+.channel-item.active .channel-icon { color: var(--accent); }
+.channel-item .channel-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dm-item { padding: 6px 8px; }
+
+/* Avatar containers: NO overflow hidden, clip only img. Fix status-dot clipping */
+.dm-item .avatar, .member .avatar, .user-bar .avatar, .msg-avatar, .profile-preview-avatar, .profile-card .avatar-big {
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; color: white;
+  flex-shrink: 0; position: relative;
+  /* NOTE: no overflow:hidden here — status-dot sits at corner and gets clipped */
+}
+.dm-item .avatar img, .member .avatar img, .user-bar .avatar img, .msg-avatar img, .profile-preview-avatar img, .profile-card .avatar-big img {
+  width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;
+}
+.dm-item .avatar { width: 36px; height: 36px; font-size: 14px; }
+.dm-item .avatar .status-dot { position: absolute; bottom: -2px; right: -2px; width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--bg-2); z-index: 3; }
+.status-dot.online { background: var(--success); }
+.status-dot.idle { background: var(--warning); }
+.status-dot.offline { background: var(--txt-3); }
+.status-dot.bot { background: var(--accent-2); }
+.dm-info { flex: 1; min-width: 0; }
+.dm-name { font-size: 14px; font-weight: 600; color: var(--txt-0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
+.dm-last { font-size: 12px; color: var(--txt-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.user-bar { padding: 8px 10px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 8px; background: var(--bg-1); }
+.user-bar-info { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 4px 6px; border-radius: var(--radius-s); transition: background .15s; flex: 1; min-width: 0; }
+.user-bar-info:hover { background: var(--bg-3); }
+.user-bar .avatar { width: 36px; height: 36px; font-size: 14px; }
+.user-bar-name { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-vibe-badge { font-size: 12px; }
+.user-bar-status { font-size: 11px; color: var(--success); }
+.fansy-pill { display: flex; align-items: center; gap: 4px; padding: 4px 8px; background: var(--bg-3); border-radius: 12px; font-size: 11px; font-weight: 700; color: var(--txt-0); transition: background .15s; cursor: pointer; flex-shrink: 0; }
+.fansy-pill:hover { background: var(--bg-4); }
+
+/* ===== FANSY ICON ===== */
+.fansy-icon { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(135deg, #fde047 0%, #fbbf24 40%, #f59e0b 70%, #d97706 100%); color: #451a03; font-weight: 900; font-size: 10px; box-shadow: 0 0 8px rgba(251,191,36,.6); flex-shrink: 0; }
+.fansy-icon.big { width: 28px; height: 28px; font-size: 14px; }
+
+/* ===== BADGES ===== */
+.old-pin {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #451a03; font-weight: 900; font-size: 10px;
+  cursor: help; position: relative;
+  box-shadow: 0 0 6px rgba(251, 191, 36, 0.6);
+  flex-shrink: 0;
+}
+.old-pin::after {
+  content: "Old #" attr(data-old);
+  position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%) translateY(-4px);
+  background: var(--bg-4); border: 1px solid var(--border-strong);
+  padding: 3px 8px; border-radius: 6px;
+  font-size: 11px; font-weight: 700; white-space: nowrap; color: var(--txt-0);
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+  box-shadow: var(--shadow-1); z-index: 200;
+}
+.old-pin:hover::after { opacity: 1; }
+
+.verified-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--blue); color: white; font-size: 10px; font-weight: 900;
+  box-shadow: 0 0 6px rgba(59,130,246,.6);
+  flex-shrink: 0;
+}
+.msg-banned-tag { font-size: 10px; font-weight: 700; background: var(--danger); color: white; padding: 1px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: .04em; }
+
+/* ===== CHAT ===== */
+.chat { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg-1); position: relative; overflow: hidden; }
+.chat-vibe-floor { position: absolute; bottom: 0; left: 0; right: 0; height: 300px; pointer-events: none; opacity: .12; z-index: 0; background: linear-gradient(to top, var(--floor-color), transparent); }
+.ambient-pulse { position: absolute; bottom: 0; left: 0; right: 0; height: 240px; pointer-events: none; opacity: 0; z-index: 1; background: radial-gradient(ellipse 60% 100% at 25% 100%, var(--pulse-color), transparent 60%), radial-gradient(ellipse 60% 100% at 75% 100%, var(--pulse-color), transparent 60%), radial-gradient(ellipse 90% 100% at 50% 100%, var(--pulse-color), transparent 70%); animation: ambient-pulse 1.4s cubic-bezier(.16,1,.3,1); }
+@keyframes ambient-pulse { 0% { opacity: 0; transform: scaleY(.5); } 25% { opacity: .3; transform: scaleY(1.1); } 100% { opacity: 0; transform: scaleY(1); } }
+.vibe-particle { position: absolute; bottom: 60px; width: 6px; height: 6px; border-radius: 50%; background: var(--color); animation: particle-rise 1.8s ease-out forwards; opacity: 0; }
+@keyframes particle-rise { 0% { transform: translateY(0) scale(0); opacity: 0; } 20% { transform: translateY(-20px) scale(1); opacity: .9; } 100% { transform: translateY(-160px) scale(.3); opacity: 0; } }
+
+.chat-header { padding: 12px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--bg-1); flex-shrink: 0; position: relative; z-index: 2; padding-top: calc(12px + var(--sat)); }
+.chat-title { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.chat-title .hash { color: var(--txt-2); font-size: 22px; font-weight: 400; }
+.chat-title h1 { font-size: 16px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-topic { font-size: 13px; color: var(--txt-2); padding-left: 10px; border-left: 1px solid var(--border-strong); margin-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-actions { display: flex; gap: 4px; flex-shrink: 0; }
+.mobile-menu-btn { display: none; }
+
+.messages { flex: 1; overflow-y: auto; padding: 16px 20px 8px; display: flex; flex-direction: column; gap: 2px; position: relative; z-index: 2; -webkit-overflow-scrolling: touch; }
+.msg-group { display: flex; gap: 12px; padding: 8px 10px; border-radius: var(--radius-m); position: relative; content-visibility: auto; contain-intrinsic-size: 60px; }
+.msg-group:hover { background: var(--bg-2); box-shadow: inset 4px 0 0 var(--vibe-color, transparent); }
+.msg-group.grouped { margin-top: -4px; }
+.compact .msg-group { padding: 4px 10px; }
+.compact .msg-group.grouped { margin-top: -6px; }
+.msg-avatar { width: 40px; height: 40px; font-size: 20px; cursor: pointer; border: 2px solid var(--vibe-color, transparent); }
+.msg-avatar.spacer { background: transparent !important; border-color: transparent; cursor: default; }
+.msg-body { flex: 1; min-width: 0; }
+.msg-header { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; flex-wrap: wrap; }
+.msg-author { font-size: 14px; font-weight: 700; cursor: pointer; }
+.msg-author:hover { text-decoration: underline; }
+.msg-time { font-size: 11px; color: var(--txt-2); }
+.msg-bot-tag { font-size: 10px; font-weight: 700; background: var(--accent); color: white; padding: 1px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: .04em; }
+.msg-admin-tag { font-size: 10px; font-weight: 700; background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #451a03; padding: 1px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: .04em; }
+.msg-content { font-size: 14px; line-height: 1.5; color: var(--txt-0); word-wrap: break-word; white-space: pre-wrap; }
+.msg-content .mention { color: var(--accent-hover); background: var(--accent-glow); padding: 0 4px; border-radius: 4px; font-weight: 600; }
+.msg-content .code { background: var(--bg-3); padding: 1px 6px; border-radius: 4px; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; color: #e879f9; }
+.msg-content .link { color: var(--accent-hover); text-decoration: none; }
+.msg-reply-ref { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--txt-2); margin-bottom: 4px; padding: 3px 8px; border-left: 2px solid var(--accent); background: var(--bg-2); border-radius: 0 6px 6px 0; max-width: 100%; }
+.msg-reply-ref b { color: var(--txt-1); }
+.msg-reply-ref span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msg-actions { position: absolute; top: -14px; right: 12px; display: flex; gap: 2px; background: var(--bg-4); border: 1px solid var(--border-strong); border-radius: var(--radius-s); padding: 2px; opacity: 0; transition: opacity .15s; box-shadow: var(--shadow-1); z-index: 5; }
+.msg-group:hover .msg-actions { opacity: 1; }
+.msg-action-btn { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--txt-1); transition: background .15s, color .15s; }
+.msg-action-btn:hover { background: var(--bg-3); color: var(--txt-0); }
+.msg-action-btn.danger:hover { color: var(--danger); }
+.msg-reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.reaction { display: flex; align-items: center; gap: 4px; padding: 2px 8px; background: var(--bg-3); border: 1px solid var(--border); border-radius: 12px; font-size: 13px; cursor: pointer; transition: background .15s, border-color .15s; }
+.reaction:hover { background: var(--bg-4); border-color: var(--border-strong); }
+.reaction.mine { background: var(--accent-glow); border-color: var(--accent); }
+.reaction .count { font-size: 12px; color: var(--txt-1); font-weight: 600; }
+.reaction.mine .count { color: var(--accent-hover); }
+
+.date-divider { display: flex; align-items: center; gap: 12px; margin: 16px 0 8px; font-size: 12px; font-weight: 600; color: var(--txt-2); }
+.date-divider::before, .date-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.scroll-bottom { position: absolute; bottom: 100px; right: 32px; width: 40px; height: 40px; border-radius: 50%; background: var(--bg-4); border: 1px solid var(--border-strong); color: var(--txt-0); font-size: 18px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-2); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 10; }
+.scroll-bottom.visible { opacity: 1; pointer-events: auto; }
+.scroll-bottom:hover { background: var(--accent); }
+
+.typing-indicator { display: none; align-items: center; gap: 8px; padding: 4px 20px 8px; font-size: 12px; color: var(--txt-2); position: relative; z-index: 2; }
+.typing-indicator.visible { display: flex; }
+.typing-dots { display: flex; gap: 3px; }
+.typing-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: typing-bounce 1.2s infinite; }
+.typing-dots span:nth-child(2) { animation-delay: .15s; }
+.typing-dots span:nth-child(3) { animation-delay: .3s; }
+@keyframes typing-bounce { 0%,60%,100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-6px); opacity: 1; } }
+
+.composer { padding: 8px 20px 16px; border-top: 1px solid var(--border); background: var(--bg-1); flex-shrink: 0; position: relative; z-index: 2; padding-bottom: calc(16px + var(--sab)); }
+.banned-banner {
+  padding: 10px 14px; background: rgba(239,68,68,.15);
+  border: 1px solid rgba(239,68,68,.35); border-radius: var(--radius-m);
+  font-size: 13px; color: #fca5a5; text-align: center; font-weight: 600;
+  margin-bottom: 8px;
+}
+.reply-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: var(--bg-2); border-left: 3px solid var(--accent); border-radius: 6px 6px 0 0; font-size: 13px; color: var(--txt-1); margin-bottom: -1px; }
+.reply-bar b { color: var(--txt-0); }
+.reply-bar button { color: var(--txt-2); padding: 2px 6px; border-radius: 4px; }
+.reply-bar button:hover { color: var(--danger); background: var(--bg-3); }
+.composer-input { display: flex; align-items: flex-end; gap: 8px; background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius-m); padding: 6px 8px; transition: border-color .2s; }
+.composer-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+.composer-input textarea { flex: 1; resize: none; padding: 8px 4px; font-size: 16px; line-height: 1.5; max-height: 200px; color: var(--txt-0); }
+.composer-input textarea::placeholder { color: var(--txt-2); }
+.composer-input textarea:disabled { opacity: 0.5; cursor: not-allowed; }
+.send-btn { width: 40px; height: 40px; border-radius: var(--radius-s); background: var(--accent); color: white; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: background .2s, opacity .2s; flex-shrink: 0; }
+.send-btn:hover { background: var(--accent-hover); }
+.send-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ===== MEMBERS ===== */
+.members { width: 240px; background: var(--bg-2); border-left: 1px solid var(--border); flex-shrink: 0; overflow-y: auto; transition: margin-right .3s var(--ease-out), opacity .3s; padding-top: var(--sat); padding-bottom: var(--sab); }
+.members.hidden { margin-right: -240px; opacity: 0; pointer-events: none; }
+.members-header { padding: 16px 16px 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--txt-2); }
+.members-list { padding: 4px 8px 16px; }
+.member { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: var(--radius-s); cursor: pointer; transition: background .15s; }
+.member:hover { background: var(--bg-3); }
+.member .avatar { width: 32px; height: 32px; font-size: 16px; }
+.member .avatar .status-dot { position: absolute; bottom: -2px; right: -2px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--bg-2); z-index: 3; }
+.member-name { font-size: 13px; font-weight: 500; color: var(--txt-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
+.member.online .member-name { color: var(--txt-0); }
+
+/* ===== MODALS ===== */
+.overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, .65); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 100; opacity: 0; pointer-events: none; transition: opacity .25s var(--ease-out); padding: 20px; padding-top: calc(20px + var(--sat)); padding-bottom: calc(20px + var(--sab)); }
+.overlay.visible { opacity: 1; pointer-events: auto; }
+.modal { background: var(--bg-2); border: 1px solid var(--border-strong); border-radius: var(--radius-l); box-shadow: var(--shadow-3); width: 100%; max-width: 480px; max-height: 88vh; overflow: hidden; display: flex; flex-direction: column; transform: scale(.92) translateY(10px); transition: transform .3s var(--ease-spring); }
+.overlay.visible .modal { transform: scale(1) translateY(0); }
+.modal-header { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.modal-header h3 { font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
+.modal-body { padding: 8px 20px 20px; overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+.modal-footer { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-shrink: 0; }
+.settings-group { padding: 12px 0; }
+.settings-group + .settings-group { border-top: 1px solid var(--border); }
+.settings-group h4 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--txt-2); margin-bottom: 8px; }
+.setting-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; gap: 12px; }
+.setting-row .label { font-size: 14px; color: var(--txt-0); }
+.setting-row .desc { font-size: 12px; color: var(--txt-2); margin-top: 2px; }
+.toggle { position: relative; width: 40px; height: 22px; background: var(--bg-4); border-radius: 11px; transition: background .2s; flex-shrink: 0; cursor: pointer; }
+.toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; background: white; border-radius: 50%; transition: transform .25s var(--ease-spring); box-shadow: 0 2px 4px rgba(0,0,0,.3); }
+.toggle.on { background: var(--accent); }
+.toggle.on::after { transform: translateX(18px); }
+.btn { padding: 10px 16px; border-radius: var(--radius-s); font-size: 13px; font-weight: 600; transition: background .2s, opacity .2s; }
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+.btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+.btn-danger { background: var(--danger); color: white; }
+.btn-ghost { background: var(--bg-3); color: var(--txt-0); }
+.btn-gold { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #451a03; }
+
+/* ===== PROFILE ===== */
+.profile-modal { max-width: 440px; }
+.profile-preview-section { display: flex; align-items: center; gap: 16px; padding: 16px; background: var(--bg-1); border-radius: var(--radius-m); margin-bottom: 20px; border: 1px solid var(--border); }
+.profile-preview-avatar { width: 64px; height: 64px; font-size: 26px; border: 3px solid var(--vibe-color, var(--accent)); }
+.profile-preview-name { font-size: 16px; font-weight: 700; }
+.profile-preview-vibe { font-size: 12px; color: var(--txt-2); margin-top: 3px; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--txt-1); margin-bottom: 6px; }
+.form-group label .label-hint { color: var(--txt-3); font-weight: 400; }
+.form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px 12px; background: var(--bg-1); border: 1px solid var(--border); border-radius: var(--radius-s); font-size: 14px; color: var(--txt-0); transition: border-color .2s, box-shadow .2s; }
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+.form-group input:disabled { opacity: .5; cursor: not-allowed; }
+.form-group textarea { resize: vertical; min-height: 60px; }
+.color-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.color-swatch { width: 34px; height: 34px; border-radius: 50%; cursor: pointer; transition: transform .15s; border: 2px solid transparent; }
+.color-swatch.selected { border-color: var(--txt-0); box-shadow: 0 0 0 2px var(--bg-2), 0 0 0 4px var(--txt-0); }
+.avatar-tabs { display: flex; background: var(--bg-1); border-radius: var(--radius-m); padding: 4px; margin-bottom: 12px; }
+.avatar-tab { flex: 1; padding: 8px; border-radius: var(--radius-s); font-size: 12px; font-weight: 600; color: var(--txt-2); transition: all .2s; }
+.avatar-tab.active { background: var(--bg-3); color: var(--txt-0); }
+.avatar-picker { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-height: 200px; overflow-y: auto; padding: 2px; }
+.avatar-option { width: 40px; height: 40px; border-radius: var(--radius-s); font-size: 22px; display: flex; align-items: center; justify-content: center; background: var(--bg-1); border: 1px solid var(--border); transition: background .15s, border-color .15s; cursor: pointer; overflow: hidden; }
+.avatar-option.selected { background: var(--accent-glow); border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow); }
+.avatar-option.nft-av { background: var(--nft-bg); border: 2px solid var(--nft-border); padding: 0; }
+.avatar-option.nft-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.status-options { display: flex; gap: 6px; }
+.status-options button { flex: 1; padding: 8px 10px; background: var(--bg-1); border: 1px solid var(--border); border-radius: var(--radius-s); font-size: 12px; color: var(--txt-1); display: flex; align-items: center; justify-content: center; gap: 6px; transition: all .2s; }
+.status-options button.selected { background: var(--accent-glow); border-color: var(--accent); color: var(--txt-0); }
+.status-options .status-dot { width: 8px; height: 8px; border-radius: 50%; border: none !important; position: static !important; }
+.vibe-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.vibe-option { padding: 10px 12px; background: var(--bg-1); border: 1px solid var(--border); border-radius: var(--radius-s); display: flex; align-items: center; gap: 10px; cursor: pointer; transition: all .2s; font-size: 13px; color: var(--txt-1); text-align: left; }
+.vibe-option.selected { border-color: var(--vibe-color); background: color-mix(in srgb, var(--vibe-color) 14%, transparent); color: var(--txt-0); }
+.vibe-option .vibe-emoji { font-size: 20px; line-height: 1; }
+.vibe-option .vibe-info { flex: 1; min-width: 0; }
+.vibe-option .vibe-name { font-weight: 700; font-size: 13px; display: block; }
+.vibe-option .vibe-desc { font-size: 10px; color: var(--txt-2); display: block; }
+
+/* ===== WALLET ===== */
+.wallet-modal { max-width: 440px; }
+.fansy-card-wrap { perspective: 1200px; margin-bottom: 16px; }
+.fansy-card {
+  position: relative; aspect-ratio: 1.6; border-radius: 20px;
+  background: linear-gradient(135deg, #1e1b4b 0%, #2d1b4e 20%, #4c1d95 45%, #701a75 70%, #1e1b4b 100%);
+  overflow: hidden; box-shadow: 0 20px 60px rgba(139,92,246,.4);
+  transform-style: preserve-3d;
+  transition: transform .25s cubic-bezier(.16,1,.3,1);
+  will-change: transform;
+}
+.fansy-card-rotating { position: absolute; inset: -50%; opacity: .7; background: conic-gradient(from 0deg, transparent 0%, rgba(139,92,246,.4) 20%, transparent 40%, rgba(236,72,153,.4) 60%, transparent 80%, rgba(139,92,246,.4) 100%); animation: rotate-glow 8s linear infinite; }
+@keyframes rotate-glow { to { transform: rotate(360deg); } }
+.fansy-card-shine { position: absolute; inset: 0; z-index: 3; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.25) 50%, transparent 65%); animation: shine 3s ease-in-out infinite; }
+@keyframes shine { 0% { transform: translateX(-100%); } 50%,100% { transform: translateX(100%); } }
+.fansy-card-content { position: relative; z-index: 2; height: 100%; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; color: white; }
+.fansy-card-top { display: flex; justify-content: space-between; align-items: center; }
+.fansy-card-logo { display: flex; align-items: center; gap: 8px; }
+.fansy-card-brand { font-size: 12px; font-weight: 800; letter-spacing: .15em; opacity: .9; }
+.fansy-card-chip { font-size: 22px; }
+.fansy-card-balance { display: flex; align-items: baseline; gap: 6px; }
+.fansy-card-amount { font-size: 34px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.fansy-card-currency { font-size: 14px; font-weight: 700; opacity: .7; }
+.fansy-card-bottom { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+.fansy-card-name { font-weight: 600; text-transform: uppercase; letter-spacing: .05em; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%; }
+.fansy-card-id { font-family: monospace; opacity: .7; }
+.wallet-actions { display: flex; gap: 8px; margin-bottom: 12px; }
+.wallet-action { flex: 1; padding: 10px; border-radius: var(--radius-s); background: var(--bg-1); border: 1px solid var(--border); font-size: 13px; font-weight: 600; color: var(--txt-0); transition: background .15s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.wallet-action:hover { background: var(--bg-3); }
+.wallet-panel { padding: 12px; background: var(--bg-1); border-radius: var(--radius-m); border: 1px solid var(--border); }
+.wallet-panel h4 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--txt-2); margin-bottom: 10px; }
+.wallet-panel select, .wallet-panel input { width: 100%; padding: 10px 12px; background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius-s); font-size: 14px; color: var(--txt-0); margin-bottom: 8px; }
+.wallet-panel-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.wallet-history { max-height: 200px; overflow-y: auto; }
+.wallet-tx { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: var(--radius-s); transition: background .15s; }
+.wallet-tx:hover { background: var(--bg-2); }
+.wallet-tx-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.wallet-tx-icon.in { background: rgba(16,185,129,.15); color: var(--success); }
+.wallet-tx-icon.out { background: rgba(239,68,68,.15); color: var(--danger); }
+.wallet-tx-icon.mint { background: rgba(251,191,36,.2); color: var(--gold); }
+.wallet-tx-info { flex: 1; min-width: 0; }
+.wallet-tx-name { font-size: 13px; font-weight: 600; color: var(--txt-0); }
+.wallet-tx-time { font-size: 11px; color: var(--txt-2); }
+.wallet-tx-amount { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wallet-tx-amount.pos { color: var(--success); }
+.wallet-tx-amount.neg { color: var(--danger); }
+.wallet-empty { text-align: center; padding: 24px; color: var(--txt-2); font-size: 13px; }
+
+/* ===== MARKET ===== */
+.market-view { flex: 1; overflow-y: auto; padding: 20px; position: relative; z-index: 2; -webkit-overflow-scrolling: touch; }
+.market-hero { padding: 24px; border-radius: var(--radius-l); margin-bottom: 20px; background: linear-gradient(135deg, rgba(251,191,36,.15), rgba(236,72,153,.15), rgba(139,92,246,.15)); border: 1px solid var(--border-strong); position: relative; overflow: hidden; }
+.market-hero::before { content: ''; position: absolute; inset: -50%; background: conic-gradient(from 0deg, transparent, rgba(251,191,36,.1), transparent, rgba(236,72,153,.1), transparent); animation: rotate-glow 20s linear infinite; }
+.market-hero-content { position: relative; z-index: 1; }
+.market-hero h2 { font-size: 22px; font-weight: 800; letter-spacing: -.03em; margin-bottom: 6px; background: linear-gradient(135deg, #fbbf24, #f59e0b, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.market-hero p { font-size: 13px; color: var(--txt-1); margin-bottom: 12px; }
+.market-stats { display: flex; gap: 16px; flex-wrap: wrap; }
+.market-stat { display: flex; flex-direction: column; }
+.market-stat-value { font-size: 18px; font-weight: 800; color: var(--txt-0); font-variant-numeric: tabular-nums; }
+.market-stat-label { font-size: 10px; color: var(--txt-2); text-transform: uppercase; letter-spacing: .06em; }
+
+.nft-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+.nft-card {
+  position: relative; border-radius: var(--radius-l); overflow: hidden;
+  background: var(--nft-bg); border: 2px solid var(--nft-border);
+  cursor: pointer; aspect-ratio: 3/4; display: flex; flex-direction: column;
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s;
+  animation: nft-card-in .45s cubic-bezier(.34,1.56,.64,1) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+@keyframes nft-card-in {
+  from { opacity: 0; transform: translateY(20px) scale(.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.nft-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 40px rgba(0,0,0,.5), 0 0 30px var(--nft-glow);
+}
+.nft-card-bg-emoji { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 130px; opacity: .15; filter: grayscale(1) brightness(.3); pointer-events: none; z-index: 0; }
+[data-theme="light"] .nft-card-bg-emoji { filter: grayscale(1) brightness(1.5); opacity: .2; }
+.nft-card-model { position: relative; z-index: 1; flex: 1; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.nft-card-model img { width: 100%; height: 100%; max-width: 120px; max-height: 120px; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(0,0,0,.4)); pointer-events: none; user-select: none; }
+.nft-card-model .model-fallback { width: 90px; height: 90px; display: flex; align-items: center; justify-content: center; font-size: 60px; }
+.nft-card-info { position: relative; z-index: 2; padding: 10px 12px; background: linear-gradient(to top, rgba(0,0,0,.6), transparent); text-align: center; }
+.nft-card-rarity { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+.nft-card-name { font-size: 14px; font-weight: 700; color: white; margin-bottom: 2px; }
+.nft-card-serial { font-size: 10px; color: rgba(255,255,255,.6); font-family: monospace; margin-bottom: 6px; }
+.nft-card-price { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: #fbbf24; }
+.nft-card-price .fansy-icon { width: 14px; height: 14px; font-size: 8px; }
+.nft-card-owned { font-size: 11px; color: #34d399; font-weight: 600; }
+
+/* ===== NFT DETAIL (with pull animation + tilt) ===== */
+.nft-detail-modal {
+  max-width: 400px; background: transparent; border: none; box-shadow: none;
+  transform: none !important;
+  perspective: 1400px;
+  perspective-origin: 50% 55%;
+}
+.overlay.visible .nft-detail-modal { transform: none !important; }
+
+.nft-detail-pull {
+  animation: card-pull .85s cubic-bezier(.16,1,.3,1) both;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+@keyframes card-pull {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 110px, -180px) scale(.55) rotateY(45deg) rotateX(20deg);
+  }
+  55% {
+    opacity: 1;
+    transform: translate3d(0, -12px, 0) scale(1.04) rotateY(-8deg) rotateX(-3deg);
+  }
+  78% {
+    transform: translate3d(0, 4px, 0) scale(.99) rotateY(3deg) rotateX(1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotateY(0deg) rotateX(0deg);
+  }
+}
+
+.nft-detail-card {
+  position: relative; border-radius: 20px; overflow: hidden;
+  background: var(--nft-bg); border: 3px solid var(--nft-border);
+  box-shadow: 0 24px 60px rgba(0,0,0,.6), 0 0 40px var(--nft-glow);
+  transform-style: preserve-3d;
+  transition: transform .18s cubic-bezier(.16,1,.3,1);
+  will-change: transform;
+}
+.nft-detail-bg-emoji { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 220px; opacity: .14; filter: grayscale(1) brightness(.3); pointer-events: none; z-index: 0; }
+.nft-detail-header { position: relative; z-index: 3; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(to bottom, rgba(0,0,0,.3), transparent); }
+.nft-detail-rarity { padding: 4px 10px; border-radius: 8px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: #000; }
+.nft-detail-serial { font-size: 11px; font-weight: 700; font-family: 'SF Mono', monospace; color: rgba(255,255,255,.85); padding: 4px 10px; border-radius: 8px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.15); }
+.nft-detail-viewer { position: relative; z-index: 1; height: 240px; display: flex; align-items: center; justify-content: center; cursor: grab; user-select: none; }
+.nft-detail-viewer:active { cursor: grabbing; }
+.nft-detail-viewer canvas { display: block; max-width: 100%; max-height: 100%; touch-action: none; }
+.nft-detail-hint { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font-size: 10px; color: rgba(255,255,255,.5); letter-spacing: .08em; text-transform: uppercase; pointer-events: none; z-index: 3; }
+.nft-detail-info { position: relative; z-index: 3; padding: 18px; background: rgba(0,0,0,.5); border-top: 1px solid rgba(255,255,255,.1); color: white; }
+.nft-detail-name { font-size: 20px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 4px; }
+.nft-detail-price { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; color: #fbbf24; margin-bottom: 12px; }
+.nft-detail-actions { display: flex; gap: 8px; }
+.nft-detail-actions .btn { flex: 1; padding: 12px; }
+.nft-detail-owned { padding: 8px 12px; background: rgba(16,185,129,.15); border: 1px solid rgba(16,185,129,.3); border-radius: 8px; font-size: 12px; font-weight: 600; color: #34d399; margin-bottom: 12px; text-align: center; }
+
+/* ===== ADMIN ===== */
+.admin-modal { max-width: 520px; }
+.admin-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #451a03; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; margin-left: 8px; }
+.admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.admin-stat { padding: 12px; background: var(--bg-1); border-radius: var(--radius-s); border: 1px solid var(--border); text-align: center; }
+.admin-stat-value { font-size: 20px; font-weight: 800; color: var(--txt-0); font-variant-numeric: tabular-nums; }
+.admin-stat-label { font-size: 10px; color: var(--txt-2); text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+.admin-users-list { max-height: 260px; overflow-y: auto; }
+.admin-user-row { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: var(--radius-s); transition: background .15s; }
+.admin-user-row:hover { background: var(--bg-3); }
+.admin-user-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; font-size: 14px; flex-shrink: 0; position: relative; }
+.admin-user-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.admin-user-info { flex: 1; min-width: 0; }
+.admin-user-name { font-size: 13px; font-weight: 600; color: var(--txt-0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
+.admin-user-meta { font-size: 11px; color: var(--txt-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-user-actions { display: flex; gap: 2px; flex-shrink: 0; }
+.admin-act { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; background: var(--bg-2); color: var(--txt-1); transition: all .15s; border: 1px solid transparent; }
+.admin-act:hover { background: var(--bg-4); }
+.admin-act.active.red { background: var(--danger); color: white; border-color: var(--danger); }
+.admin-act.active.blue { background: var(--blue); color: white; border-color: var(--blue); }
+.admin-act.active.gold { background: var(--gold); color: #451a03; border-color: var(--gold); }
+
+/* ===== EMOJI PICKER ===== */
+.emoji-picker { position: fixed; bottom: 76px; left: 20px; width: 320px; max-width: calc(100vw - 40px); background: var(--bg-2); border: 1px solid var(--border-strong); border-radius: var(--radius-m); box-shadow: var(--shadow-3); padding: 12px; z-index: 50; display: none; }
+.emoji-picker.visible { display: block; }
+.emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; max-height: 220px; overflow-y: auto; }
+.emoji-grid button { width: 36px; height: 36px; border-radius: var(--radius-s); font-size: 20px; transition: background .15s; }
+.emoji-grid button:hover { background: var(--bg-4); }
+.reaction-picker { position: fixed; background: var(--bg-4); border: 1px solid var(--border-strong); border-radius: var(--radius-s); padding: 4px; display: flex; gap: 2px; box-shadow: var(--shadow-2); z-index: 120; }
+.reaction-picker button { width: 32px; height: 32px; border-radius: 6px; font-size: 18px; }
+.reaction-picker button:hover { background: var(--bg-3); }
+
+/* ===== CALL / TOAST / PROFILE-CARD ===== */
+.call-modal { background: var(--bg-2); border: 1px solid var(--border-strong); border-radius: var(--radius-xl); padding: 32px; text-align: center; width: 90%; max-width: 360px; box-shadow: var(--shadow-3); }
+.call-avatar { width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 700; color: white; position: relative; }
+.call-avatar::before, .call-avatar::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent); animation: call-pulse 2s ease-out infinite; }
+.call-avatar::after { animation-delay: 1s; }
+@keyframes call-pulse { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.6); opacity: 0; } }
+.call-name { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.call-status { font-size: 13px; color: var(--txt-2); margin-bottom: 24px; }
+.call-actions { display: flex; justify-content: center; gap: 16px; }
+.call-btn { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.call-btn.mute { background: var(--bg-4); color: var(--txt-0); }
+.call-btn.end { background: var(--danger); color: white; }
+
+.toast-container { position: fixed; top: 20px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; max-width: calc(100vw - 40px); }
+.toast { padding: 12px 18px; background: var(--bg-4); border: 1px solid var(--border-strong); border-radius: var(--radius-m); box-shadow: var(--shadow-2); font-size: 13px; font-weight: 500; color: var(--txt-0); animation: toast-in .3s var(--ease-spring); display: flex; align-items: center; gap: 8px; }
+.toast.out { animation: toast-out .3s var(--ease-out) forwards; }
+@keyframes toast-in { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes toast-out { to { opacity: 0; transform: translateX(40px); } }
+
+.profile-card { position: fixed; background: var(--bg-2); border: 1px solid var(--border-strong); border-radius: var(--radius-l); padding: 20px; width: 290px; box-shadow: var(--shadow-3); z-index: 120; animation: card-pull .55s cubic-bezier(.34,1.56,.64,1); transform-origin: top center; }
+.profile-card .avatar-big { width: 64px; height: 64px; font-size: 26px; margin-bottom: 12px; border: 2px solid var(--vibe-color, var(--accent)); }
+.profile-card .name { font-size: 18px; font-weight: 700; margin-bottom: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.profile-card .status { font-size: 12px; color: var(--txt-2); margin-bottom: 8px; }
+.profile-card .vibe-line { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; margin-bottom: 12px; background: color-mix(in srgb, var(--vibe-color) 20%, transparent); color: var(--vibe-color); }
+.profile-card .bio { font-size: 13px; color: var(--txt-1); line-height: 1.5; margin-bottom: 8px; }
+.profile-card .fansy-line { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: var(--radius-s); background: var(--bg-1); margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--txt-0); }
+.profile-card .reg-line { font-size: 11px; color: var(--txt-2); margin-top: 8px; text-align: center; }
+
+/* ===== MOBILE ===== */
+.mobile-menu-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); z-index: 49; opacity: 0; pointer-events: none; transition: opacity .3s; }
+@media (max-width: 900px) { .members { display: none; } }
+@media (max-width: 768px) {
+  .rail { position: fixed; top: 0; bottom: 0; left: 0; width: 68px; z-index: 50; transform: translateX(-105%); transition: transform .32s cubic-bezier(.16,1,.3,1); pointer-events: none; padding-top: calc(12px + var(--sat)); padding-bottom: calc(12px + var(--sab)); }
+  .sidebar { position: fixed; top: 0; bottom: 0; left: 68px; width: calc(100% - 68px); max-width: 300px; z-index: 50; transform: translateX(calc(-100% - 68px)); transition: transform .32s cubic-bezier(.16,1,.3,1); pointer-events: none; border-radius: 0 var(--radius-l) var(--radius-l) 0; box-shadow: var(--shadow-3); padding-top: var(--sat); padding-bottom: var(--sab); }
+  #app.mobile-menu-open .rail { transform: translateX(0); pointer-events: auto; }
+  #app.mobile-menu-open .sidebar { transform: translateX(0); pointer-events: auto; }
+  #app.mobile-menu-open .mobile-menu-backdrop { display: block; opacity: 1; pointer-events: auto; }
+  .members { display: none; }
+  .chat { width: 100%; }
+  .chat-topic { display: none; }
+  .chat-header { padding: 10px 12px; padding-top: calc(10px + var(--sat)); }
+  .chat-title h1 { font-size: 15px; }
+  .mobile-menu-btn { display: flex; }
+  .messages { padding: 8px 10px; gap: 0; }
+  .msg-group { padding: 6px 4px; gap: 8px; }
+  .msg-avatar { width: 34px; height: 34px; font-size: 17px; }
+  .msg-avatar.spacer { width: 34px; height: 34px; }
+  .msg-header { gap: 5px; }
+  .msg-author { font-size: 13px; }
+  .msg-content { font-size: 14px; line-height: 1.45; }
+  .msg-actions { top: -12px; right: 4px; }
+  .date-divider { margin: 12px 0 4px; font-size: 11px; }
+  .composer { padding: 6px 10px 10px; padding-bottom: calc(10px + var(--sab)); }
+  .composer-input { padding: 4px 6px; gap: 4px; }
+  .send-btn { width: 38px; height: 38px; }
+  .emoji-picker { left: 8px; right: 8px; width: auto; bottom: 72px; }
+  .emoji-grid { grid-template-columns: repeat(7, 1fr); }
+  .emoji-grid button { width: 34px; height: 34px; font-size: 18px; }
+  .toast-container { top: calc(10px + var(--sat)); right: 10px; left: 10px; max-width: none; }
+  .scroll-bottom { bottom: calc(80px + var(--sab)); right: 12px; width: 44px; height: 44px; }
+  .overlay { align-items: flex-end; padding: 0; }
+  .modal { max-width: 100%; max-height: 92vh; border-radius: var(--radius-l) var(--radius-l) 0 0; transform: translateY(100%); transition: transform .35s cubic-bezier(.16,1,.3,1); padding-bottom: var(--sab); }
+  .overlay.visible .modal { transform: translateY(0); }
+  .nft-detail-modal { transform: none !important; max-width: 100%; margin: auto 12px; border-radius: var(--radius-l); padding-bottom: 0; }
+  .overlay.visible .nft-detail-modal { transform: none !important; }
+  .modal-header { padding: 16px; }
+  .modal-body { padding: 8px 16px 16px; }
+  .modal-footer { padding: 12px 16px; padding-bottom: calc(12px + var(--sab)); }
+  .auth-card { padding: 28px 22px; }
+  .auth-logo { font-size: 34px; }
+  .fansy-card-amount { font-size: 28px; }
+  .admin-stats { grid-template-columns: 1fr; }
+  .vibe-grid { grid-template-columns: 1fr; }
+  .avatar-picker { grid-template-columns: repeat(6, 1fr); }
+  .nft-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .market-view { padding: 14px; }
+  .market-hero { padding: 18px; }
+  .market-hero h2 { font-size: 18px; }
+  .nft-detail-viewer { height: 200px; }
+  .nft-card-bg-emoji { font-size: 90px; }
+}
+@media (max-width: 400px) {
+  .brand-name { font-size: 15px; }
+  .fansy-pill { padding: 3px 6px; font-size: 10px; }
+}
+</style>
+</head>
+<body data-theme="dark">
+
+<div class="auth-screen" id="authScreen">
+  <div class="auth-card">
+    <div class="auth-logo">me<span>Fine</span></div>
+    <div class="auth-sub">Место, где вайб имеет значение</div>
+    <div class="auth-error" id="authError"></div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login">Вход</button>
+      <button class="auth-tab" data-tab="register">Регистрация</button>
+    </div>
+    <form class="auth-form" id="loginForm">
+      <input type="email" id="loginEmail" placeholder="Email" autocomplete="email">
+      <input type="password" id="loginPassword" placeholder="Пароль" autocomplete="current-password">
+      <button type="submit" class="auth-submit">Войти</button>
+    </form>
+    <form class="auth-form" id="registerForm" hidden>
+      <input type="email" id="regEmail" placeholder="Email" autocomplete="email">
+      <input type="text" id="regName" placeholder="Ваше имя" autocomplete="name" maxlength="32">
+      <input type="password" id="regPassword" placeholder="Пароль (мин. 6)" autocomplete="new-password">
+      <button type="submit" class="auth-submit">Создать аккаунт</button>
+    </form>
+    <div class="auth-hint">Demo админ: <code>hvadim439@gmail.com</code> / <code>admin123</code></div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="mobile-menu-backdrop" id="mobileMenuBackdrop"></div>
+  <nav class="rail" id="rail"></nav>
+  <aside class="sidebar">
+    <header class="sidebar-header">
+      <div class="brand">
+        <div class="brand-name">me<span>Fine</span></div>
+        <div class="brand-context" id="brandContext">meFine</div>
+      </div>
+      <button class="icon-btn" id="openSettings" title="Настройки">⚙</button>
+    </header>
+    <div class="search-box"><input id="search" placeholder="Поиск..." autocomplete="off"></div>
+    <div class="sidebar-list" id="sidebarList"></div>
+    <div class="user-bar">
+      <div class="user-bar-info" id="userBarInfo" title="Редактировать профиль">
+        <div class="avatar" id="myAvatar">В</div>
+        <div style="min-width:0">
+          <div class="user-bar-name"><span id="myName">Вы</span><span class="user-vibe-badge" id="myVibeBadge"></span></div>
+          <div class="user-bar-status" id="myStatus">online</div>
+        </div>
+      </div>
+      <button class="fansy-pill" id="openWallet" title="Fansy кошелёк"><span class="fansy-icon">F</span><span id="fansyPillAmount">0 F</span></button>
+    </div>
+  </aside>
+  <main class="chat">
+    <div class="chat-vibe-floor" id="chatVibeFloor"></div>
+    <header class="chat-header">
+      <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" title="Меню">☰</button>
+      <div class="chat-title">
+        <span class="hash" id="chatIcon">#</span>
+        <h1 id="chatName">general</h1>
+        <span class="chat-topic" id="chatTopic"></span>
+      </div>
+      <div class="chat-actions">
+        <button class="icon-btn" id="quickAdmin" hidden title="Админ-панель">👑</button>
+        <button class="icon-btn" id="startCall" title="Позвонить">📞</button>
+        <button class="icon-btn" id="toggleMembers" title="Участники">👥</button>
+      </div>
+    </header>
+    <div class="messages" id="messages"></div>
+    <button class="scroll-bottom" id="scrollBottom">↓</button>
+    <div class="typing-indicator" id="typingIndicator">
+      <span class="typing-dots"><span></span><span></span><span></span></span>
+      <span id="typingText">печатает...</span>
+    </div>
+    <footer class="composer">
+      <div class="banned-banner" id="bannedBanner" hidden>🚫 Вы забанены админом. Отправка сообщений недоступна.</div>
+      <div class="reply-bar" id="replyBar" hidden><span>Ответ: <b id="replyAuthor"></b></span><button id="cancelReply">✕</button></div>
+      <div class="composer-input">
+        <button class="icon-btn" id="emojiBtn" title="Эмодзи">😊</button>
+        <textarea id="messageInput" placeholder="Написать сообщение..." rows="1"></textarea>
+        <button class="send-btn" id="sendBtn" disabled>➤</button>
+      </div>
+    </footer>
+  </main>
+  <aside class="members" id="membersPanel">
+    <div class="members-header">Участники</div>
+    <div class="members-list" id="membersList"></div>
+  </aside>
+</div>
+
+<div class="emoji-picker" id="emojiPicker"><div class="emoji-grid" id="emojiGrid"></div></div>
+
+<!-- SETTINGS -->
+<div class="overlay" id="settingsOverlay">
+  <div class="modal">
+    <div class="modal-header"><h3>Настройки</h3><button class="icon-btn" id="closeSettings">✕</button></div>
+    <div class="modal-body">
+      <div class="settings-group">
+        <h4>Оформление</h4>
+        <div class="setting-row"><div><div class="label">Тёмная тема</div><div class="desc">Переключить тему</div></div><div class="toggle on" id="themeToggle"></div></div>
+        <div class="setting-row"><div><div class="label">Компактные сообщения</div><div class="desc">Меньше отступов</div></div><div class="toggle" id="compactToggle"></div></div>
+      </div>
+      <div class="settings-group">
+        <h4>Уведомления</h4>
+        <div class="setting-row"><div><div class="label">Всплывающие уведомления</div><div class="desc">Браузерные уведомления о новых сообщениях</div></div><div class="toggle" id="notifToggle"></div></div>
+        <div class="setting-row"><div><div class="label">Звук</div><div class="desc">Звук при новом сообщении</div></div><div class="toggle on" id="soundToggle"></div></div>
+      </div>
+      <div class="settings-group">
+        <h4>Оптимизация NFT</h4>
+        <div class="setting-row"><div><div class="label">Пикселизация <span id="pixelLabel">Выкл</span></div><div class="desc">Уменьшает качество</div></div></div>
+        <input type="range" id="pixelSlider" min="0" max="10" step="1" value="0" style="width:100%;margin-top:6px;accent-color:var(--accent)">
+      </div>
+      <div class="settings-group" id="adminGroup" style="display:none">
+        <h4>Администрирование</h4>
+        <button class="btn btn-gold" id="openAdminBtn" style="width:100%">👑 Открыть админ-панель</button>
+      </div>
+      <div class="settings-group">
+        <h4>Аккаунт</h4>
+        <div class="setting-row"><div><div class="label">Выйти</div><div class="desc" id="accountEmailDisplay"></div></div><button class="btn btn-ghost" id="logoutBtn">Выйти</button></div>
+        <div class="setting-row"><div><div class="label">Сбросить всё</div><div class="desc">Удалить все данные</div></div><button class="btn btn-danger" id="resetBtn">Сбросить</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="overlay" id="profileOverlay">
+  <div class="modal profile-modal">
+    <div class="modal-header"><h3>Редактировать профиль</h3><button class="icon-btn" id="closeProfile">✕</button></div>
+    <div class="modal-body">
+      <div class="profile-preview-section">
+        <div class="profile-preview-avatar" id="profilePreviewAvatar">В</div>
+        <div class="profile-preview-info">
+          <div class="profile-preview-name" id="profilePreviewName">Вы</div>
+          <div class="profile-preview-vibe" id="profilePreviewVibe">🍃 Chill</div>
+          <div class="profile-preview-vibe" id="profileRegInfo" style="margin-top:4px;font-size:11px"></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Имя <span class="label-hint" id="nameCooldownHint"></span></label>
+        <input id="profileName" maxlength="32" placeholder="Ваше имя">
+        <div id="nameCooldownMsg" style="font-size:11px;color:var(--txt-2);margin-top:4px"></div>
+      </div>
+      <div class="form-group">
+        <label>О себе</label>
+        <textarea id="profileBio" maxlength="140" rows="2" placeholder="Расскажите о себе..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Аватар</label>
+        <div class="avatar-tabs">
+          <button class="avatar-tab active" data-avtab="emoji">Эмодзи</button>
+          <button class="avatar-tab" data-avtab="nft">Мои NFT</button>
+        </div>
+        <div class="avatar-picker" id="avatarPicker"></div>
+      </div>
+      <div class="form-group">
+        <label>Цвет фона</label>
+        <div class="color-swatches" id="colorSwatches"></div>
+      </div>
+      <div class="form-group">
+        <label>Статус</label>
+        <div class="status-options" id="statusOptions">
+          <button data-status="online"><span class="status-dot online"></span>В сети</button>
+          <button data-status="idle"><span class="status-dot idle"></span>Не активен</button>
+          <button data-status="offline"><span class="status-dot offline"></span>Не в сети</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Вайб</label>
+        <div class="vibe-grid" id="vibeGrid"></div>
+      </div>
+      <div class="form-group" style="border-top:1px solid var(--border);padding-top:16px;margin-top:8px">
+        <label>Смена пароля <span class="label-hint">— раз в 7 дней</span></label>
+        <input type="password" id="currentPassword" placeholder="Текущий пароль" autocomplete="current-password" style="margin-bottom:8px">
+        <input type="password" id="newPassword" placeholder="Новый пароль (мин. 6)" autocomplete="new-password" style="margin-bottom:8px">
+        <button class="btn btn-primary" id="changePasswordBtn" style="width:100%">Сменить пароль</button>
+        <div id="passwordCooldownMsg" style="font-size:11px;color:var(--txt-2);margin-top:6px;text-align:center"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="cancelProfile">Отмена</button>
+      <button class="btn btn-primary" id="saveProfile" disabled>Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- WALLET -->
+<div class="overlay" id="walletOverlay">
+  <div class="modal wallet-modal">
+    <div class="modal-header"><h3><span class="fansy-icon big" style="vertical-align:middle;margin-right:8px">F</span>Fansy кошелёк</h3><button class="icon-btn" id="closeWallet">✕</button></div>
+    <div class="modal-body">
+      <div class="fansy-card-wrap">
+        <div class="fansy-card" id="fansyCard">
+          <div class="fansy-card-rotating"></div>
+          <div class="fansy-card-shine"></div>
+          <div class="fansy-card-content">
+            <div class="fansy-card-top">
+              <div class="fansy-card-logo"><span class="fansy-icon">F</span><span class="fansy-card-brand">FANSY</span></div>
+              <div class="fansy-card-chip">💎</div>
+            </div>
+            <div class="fansy-card-balance"><span class="fansy-card-amount" id="fansyBalance">0</span><span class="fansy-card-currency">F</span></div>
+            <div class="fansy-card-bottom"><div class="fansy-card-name" id="fansyCardName">USER</div><div class="fansy-card-id" id="fansyCardId">#0001</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="wallet-actions">
+        <button class="wallet-action" id="walletSend">📤 Отправить</button>
+        <button class="wallet-action" id="walletHistory">📋 История</button>
+      </div>
+      <div class="wallet-panel" id="walletSendPanel" hidden>
+        <h4>Отправить Fansy</h4>
+        <select id="walletSendTo"></select>
+        <input type="number" id="walletSendAmount" placeholder="Сумма (F)" min="0.01" step="0.01">
+        <div class="wallet-panel-actions">
+          <button class="btn btn-ghost" id="walletSendCancel">Отмена</button>
+          <button class="btn btn-gold" id="walletSendConfirm">Отправить</button>
+        </div>
+      </div>
+      <div class="wallet-panel" id="walletHistoryPanel" hidden>
+        <h4>История</h4>
+        <div class="wallet-history" id="walletHistoryList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NFT DETAIL (content built dynamically) -->
+<div class="overlay" id="nftDetailOverlay"></div>
+
+<!-- ADMIN -->
+<div class="overlay" id="adminOverlay">
+  <div class="modal admin-modal">
+    <div class="modal-header"><h3>Админ-панель <span class="admin-badge">ADMIN</span></h3><button class="icon-btn" id="closeAdmin">✕</button></div>
+    <div class="modal-body">
+      <div class="admin-stats">
+        <div class="admin-stat"><div class="admin-stat-value" id="statUsers">0</div><div class="admin-stat-label">Юзеров</div></div>
+        <div class="admin-stat"><div class="admin-stat-value" id="statFansy">0</div><div class="admin-stat-label">Fansy</div></div>
+        <div class="admin-stat"><div class="admin-stat-value" id="statNfts">0</div><div class="admin-stat-label">NFT</div></div>
+      </div>
+      <div class="settings-group">
+        <h4>💰 Накрутка Fansy</h4>
+        <select id="mintTarget" style="width:100%;padding:10px 12px;background:var(--bg-1);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;color:var(--txt-0)"></select>
+        <input type="number" id="mintAmount" placeholder="Количество F" min="0.01" step="0.01" value="10" style="width:100%;padding:10px 12px;background:var(--bg-1);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;color:var(--txt-0)">
+        <button class="btn btn-gold" id="mintBtn" style="width:100%">💎 Накрутить</button>
+      </div>
+      <div class="settings-group">
+        <h4>🎁 Выдать NFT</h4>
+        <select id="nftMintTarget" style="width:100%;padding:10px 12px;background:var(--bg-1);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;color:var(--txt-0)"></select>
+        <select id="nftMintType" style="width:100%;padding:10px 12px;background:var(--bg-1);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;color:var(--txt-0)"></select>
+        <button class="btn btn-primary" id="nftMintBtn" style="width:100%">🎁 Выдать NFT</button>
+      </div>
+      <div class="settings-group">
+        <h4>👥 Пользователи</h4>
+        <div class="admin-users-list" id="adminUsersList"></div>
+      </div>
+      <div class="settings-group">
+        <h4>📢 Рассылка</h4>
+        <select id="broadcastChannel" style="width:100%;padding:10px 12px;background:var(--bg-1);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;color:var(--txt-0)"></select>
+        <input type="text" id="broadcastMessage" placeholder="Текст рассылки" style="width:100%;padding:10px 12px;background:var(--bg-1);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;color:var(--txt-0)">
+        <button class="btn btn-primary" id="broadcastBtn" style="width:100%">Отправить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CALL -->
+<div class="overlay" id="callOverlay">
+  <div class="call-modal">
+    <div class="call-avatar" id="callAvatar">A</div>
+    <div class="call-name" id="callName">Alex</div>
+    <div class="call-status" id="callStatus">Соединение...</div>
+    <div class="call-actions">
+      <button class="call-btn mute" id="callMute">🎤</button>
+      <button class="call-btn end" id="callEnd">📞</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ============================================================
+   ME FINE v7
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const uid = () => Math.random().toString(36).slice(2, 10);
+const now = () => Date.now();
+
+const ADMIN_EMAIL = 'hvadim439@gmail.com';
+const ADMIN_PASSWORD = 'admin123';
+const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
+
+const AVATAR_COLORS = ['#6366f1','#ec4899','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ef4444','#14b8a6','#f97316','#06b6d4'];
+const PROFILE_COLORS = ['#6366f1','#8b5cf6','#ec4899','#f43f5e','#ef4444','#f97316','#f59e0b','#eab308','#10b981','#14b8a6','#06b6d4','#3b82f6'];
+const AVATAR_EMOJIS = ['🦊','🐺','🐱','🐶','🐼','🐨','🦁','🐯','🐸','🐧','🦉','🦄','😎','🤖','👑','🎭','🎨','🎮','🚀','⚡','🌙','☀️','🌈','🔥','💎','🦋','🌸','🍀','👽','🐙','🦖','🐲','🍕','🍩','☕','🎧','🎸','🏆','⭐','🎯'];
+
+const VIBES = {
+  chill:    { name: 'Chill',    emoji: '🍃', color: '#10b981', desc: 'Спокойствие' },
+  hype:     { name: 'Hype',     emoji: '🔥', color: '#f59e0b', desc: 'Энергия' },
+  focused:  { name: 'Focused',  emoji: '🎯', color: '#3b82f6', desc: 'Концентрация' },
+  dreamy:   { name: 'Dreamy',   emoji: '🌙', color: '#8b5cf6', desc: 'Мечтательность' },
+  mystic:   { name: 'Mystic',   emoji: '✨', color: '#ec4899', desc: 'Магия' },
+  zen:      { name: 'Zen',      emoji: '🧘', color: '#14b8a6', desc: 'Дзен' },
+  electric: { name: 'Electric', emoji: '⚡', color: '#eab308', desc: 'Заряд' }
+};
+
+const RARITY = {
+  common:    { name: 'Обычный',    color: '#94a3b8', glow: 'rgba(148,163,184,0.3)' },
+  uncommon:  { name: 'Необычный',  color: '#22c55e', glow: 'rgba(34,197,94,0.4)' },
+  rare:      { name: 'Редкий',     color: '#3b82f6', glow: 'rgba(59,130,246,0.5)' },
+  epic:      { name: 'Эпический',  color: '#a855f7', glow: 'rgba(168,85,247,0.5)' },
+  legendary: { name: 'Легендарный',color: '#f59e0b', glow: 'rgba(245,158,11,0.6)' },
+  mythic:    { name: 'Мифический', color: '#ec4899', glow: 'rgba(236,72,153,0.6)' }
+};
+
+/* ===== PRICES in decimal Fansy (0.6 .. 10) ===== */
+const NFT_TYPES = {
+  gem:      { name: 'Gem',      rarity: 'common',    price: 0.6,  bgColor: '#1e3a8a', emoji: '💎', model: 'gem',      mat: { color: 0x60a5fa, metalness: 0.7, roughness: 0.15, emissive: 0x1e40af, emissiveIntensity: 0.4 } },
+  pearl:    { name: 'Pearl',    rarity: 'common',    price: 1,    bgColor: '#78350f', emoji: '🦪', model: 'pearl',    mat: { color: 0xfef3c7, metalness: 0.3, roughness: 0.15, emissive: 0xfbbf24, emissiveIntensity: 0.3 } },
+  crystal:  { name: 'Crystal',  rarity: 'uncommon',  price: 1.5,  bgColor: '#4c1d95', emoji: '🔮', model: 'crystal',  mat: { color: 0xa78bfa, metalness: 0.8, roughness: 0.1, emissive: 0x6d28d9, emissiveIntensity: 0.4, flatShading: true } },
+  prism:    { name: 'Prism',    rarity: 'uncommon',  price: 2,    bgColor: '#065f46', emoji: '🔺', model: 'prism',    mat: { color: 0x34d399, metalness: 0.7, roughness: 0.15, emissive: 0x059669, emissiveIntensity: 0.3, flatShading: true } },
+  heart:    { name: 'Heart',    rarity: 'rare',      price: 3,    bgColor: '#831843', emoji: '💗', model: 'heart',    mat: { color: 0xf43f5e, metalness: 0.4, roughness: 0.25, emissive: 0x9f1239, emissiveIntensity: 0.4 } },
+  star:     { name: 'Star',     rarity: 'rare',      price: 4,    bgColor: '#854d0e', emoji: '⭐', model: 'star',     mat: { color: 0xfde047, metalness: 0.8, roughness: 0.15, emissive: 0xeab308, emissiveIntensity: 0.5 } },
+  diamond:  { name: 'Diamond',  rarity: 'epic',      price: 5,    bgColor: '#155e75', emoji: '💠', model: 'diamond',  mat: { color: 0x22d3ee, metalness: 0.9, roughness: 0.05, emissive: 0x0891b2, emissiveIntensity: 0.5, flatShading: true } },
+  crown:    { name: 'Crown',    rarity: 'epic',      price: 6.5,  bgColor: '#78350f', emoji: '👑', model: 'crown',    mat: { color: 0xfbbf24, metalness: 0.9, roughness: 0.15, emissive: 0xb45309, emissiveIntensity: 0.4 } },
+  infinity: { name: 'Infinity', rarity: 'legendary', price: 8,    bgColor: '#4c1d95', emoji: '♾️', model: 'infinity', mat: { color: 0x8b5cf6, metalness: 0.85, roughness: 0.15, emissive: 0x6d28d9, emissiveIntensity: 0.6 } },
+  galaxy:   { name: 'Galaxy',   rarity: 'mythic',    price: 10,   bgColor: '#3b0764', emoji: '🌌', model: 'galaxy' }
+};
+
+function getVibe(id) { return VIBES[id] || VIBES.chill; }
+function avatarColor(name) { let h = 0; for (let i = 0; i < (name || '').length; i++) h = name.charCodeAt(i) + ((h << 5) - h); return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length]; }
+function initials(name) { return (name || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?'; }
+function formatTime(ts) { return new Date(ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); }
+function formatDate(ts) {
+  const d = new Date(ts), t = new Date(); const y = new Date(t); y.setDate(y.getDate() - 1);
+  if (d.toDateString() === t.toDateString()) return 'Сегодня';
+  if (d.toDateString() === y.toDateString()) return 'Вчера';
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+}
+function formatRegDate(ts) {
+  if (!ts) return 'давно';
+  const days = Math.floor((Date.now() - ts) / 86400000);
+  if (days === 0) return 'сегодня';
+  if (days === 1) return 'вчера';
+  if (days < 30) return `${days} дн. назад`;
+  if (days < 365) return `${Math.floor(days/30)} мес. назад`;
+  return `${Math.floor(days/365)} г. назад`;
+}
+function formatRegFull(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const yyyy = d.getFullYear();
+  const days = Math.floor((Date.now() - ts) / 86400000);
+  return `В meFine с ${dd}.${mm}.${yyyy} · ${days} дн.`;
+}
+function roundFansy(n) { return Math.round((n || 0) * 100) / 100; }
+function formatFansy(n) {
+  const v = roundFansy(n);
+  let s = v.toFixed(2);
+  s = s.replace(/\.?0+$/, '');
+  if (s === '') s = '0';
+  return s;
+}
+function formatDuration(ms) {
+  const days = Math.floor(ms / 86400000);
+  const hours = Math.floor((ms % 86400000) / 3600000);
+  const mins = Math.floor((ms % 3600000) / 60000);
+  if (days > 0) return `${days}д ${hours}ч`;
+  if (hours > 0) return `${hours}ч ${mins}м`;
+  return `${mins}м`;
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function formatMessage(t) {
+  let o = escapeHtml(t);
+  o = o.replace(/`([^`]+)`/g, '<span class="code">$1</span>');
+  o = o.replace(/@(\w+)/g, '<span class="mention">@$1</span>');
+  o = o.replace(/(https?:\/\/[^\s]+)/g, '<a class="link" href="$1" target="_blank" rel="noopener">$1</a>');
+  return o;
+}
+
+/* ============================================================
+   THREE.JS NFT MODELS
+   ============================================================ */
+let nftThumbs = {};
+let nftThumbsReady = false;
+let nftThumbsLoading = false;
+
+function createNFTMesh(typeId) {
+  if (!window.THREE) return null;
+  const T = window.THREE;
+  const cfg = NFT_TYPES[typeId];
+  if (!cfg) return null;
+
+  if (typeId === 'galaxy') {
+    const group = new T.Group();
+    const coreGeo = new T.SphereGeometry(0.4, 32, 32);
+    const coreMat = new T.MeshStandardMaterial({ color: 0xfdf4ff, emissive: 0xf0abfc, emissiveIntensity: 2, metalness: 0, roughness: 1 });
+    group.add(new T.Mesh(coreGeo, coreMat));
+    const count = 400;
+    const positions = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
+    const c1 = new T.Color(0xa855f7), c2 = new T.Color(0xec4899), c3 = new T.Color(0x3b82f6);
+    for (let i = 0; i < count; i++) {
+      const r = 1.6 * Math.sqrt(Math.random());
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.5;
+      positions[i * 3 + 2] = r * Math.cos(phi);
+      const mix = Math.random();
+      const c = mix < 0.4 ? c1 : mix < 0.75 ? c2 : c3;
+      colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
+    }
+    const haloGeo = new T.BufferGeometry();
+    haloGeo.setAttribute('position', new T.BufferAttribute(positions, 3));
+    haloGeo.setAttribute('color', new T.BufferAttribute(colors, 3));
+    const haloMat = new T.PointsMaterial({ size: 0.12, vertexColors: true, transparent: true, opacity: 0.9, sizeAttenuation: true });
+    group.add(new T.Points(haloGeo, haloMat));
+    return group;
+  }
+
+  const mat = new T.MeshStandardMaterial(cfg.mat);
+  let geo;
+  switch (typeId) {
+    case 'gem': geo = new T.IcosahedronGeometry(1.3, 0); break;
+    case 'pearl': geo = new T.SphereGeometry(1.2, 64, 64); break;
+    case 'crystal': geo = new T.OctahedronGeometry(1.4, 0); break;
+    case 'prism': geo = new T.ConeGeometry(1.3, 2.2, 4); geo.rotateY(Math.PI / 4); break;
+    case 'heart': {
+      const sh = new T.Shape();
+      sh.moveTo(0, -1);
+      sh.bezierCurveTo(-0.5, -0.2, -1, 0.3, -1, 0.8);
+      sh.bezierCurveTo(-1, 1.5, -0.3, 1.7, 0, 1.2);
+      sh.bezierCurveTo(0.3, 1.7, 1, 1.5, 1, 0.8);
+      sh.bezierCurveTo(1, 0.3, 0.5, -0.2, 0, -1);
+      geo = new T.ExtrudeGeometry(sh, { depth: 0.5, bevelEnabled: true, bevelThickness: 0.2, bevelSize: 0.2, bevelSegments: 3, curveSegments: 24 });
+      geo.center(); break;
+    }
+    case 'star': {
+      const sh = new T.Shape();
+      const pts = 5, outer = 1.4, inner = 0.65;
+      for (let i = 0; i < pts * 2; i++) {
+        const r = i % 2 === 0 ? outer : inner;
+        const a = (i / (pts * 2)) * Math.PI * 2 - Math.PI / 2;
+        const x = Math.cos(a) * r, y = Math.sin(a) * r;
+        if (i === 0) sh.moveTo(x, y); else sh.lineTo(x, y);
+      }
+      sh.closePath();
+      geo = new T.ExtrudeGeometry(sh, { depth: 0.4, bevelEnabled: true, bevelThickness: 0.15, bevelSize: 0.15, bevelSegments: 3 });
+      geo.center(); break;
+    }
+    case 'diamond': geo = new T.OctahedronGeometry(1.3, 0); geo.scale(1, 1.5, 1); break;
+    case 'crown': {
+      const group = new T.Group();
+      const base = new T.Mesh(new T.CylinderGeometry(1.1, 1.1, 0.4, 32), mat);
+      base.position.y = -0.5; group.add(base);
+      for (let i = 0; i < 5; i++) {
+        const spike = new T.Mesh(new T.ConeGeometry(0.25, 0.9, 8), mat);
+        const angle = (i / 5) * Math.PI * 2;
+        spike.position.set(Math.cos(angle) * 0.85, 0.2, Math.sin(angle) * 0.85);
+        group.add(spike);
+        const gem = new T.Mesh(new T.OctahedronGeometry(0.15, 0), new T.MeshStandardMaterial({ color: [0xef4444, 0x3b82f6, 0x10b981, 0xec4899, 0xfbbf24][i], metalness: 0.8, roughness: 0.1 }));
+        gem.position.copy(spike.position); gem.position.y = 0.75;
+        group.add(gem);
+      }
+      return group;
+    }
+    case 'infinity': geo = new T.TorusKnotGeometry(0.9, 0.3, 128, 16, 2, 3); break;
+    default: geo = new T.SphereGeometry(1.2, 32, 32);
+  }
+  return new T.Mesh(geo, mat);
+}
+
+function disposeObj(obj) {
+  if (!obj) return;
+  if (obj.traverse) {
+    obj.traverse(child => {
+      if (child.geometry) child.geometry.dispose();
+      if (child.material) { if (Array.isArray(child.material)) child.material.forEach(m => m.dispose()); else child.material.dispose(); }
+    });
+  } else {
+    if (obj.geometry) obj.geometry.dispose();
+    if (obj.material) { if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose()); else obj.material.dispose(); }
+  }
+}
+
+async function generateNFTThumbnails() {
+  if (!window.THREE) return {};
+  const T = window.THREE;
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera(45, 1, 0.1, 100);
+  camera.position.set(0, 0.3, 5); camera.lookAt(0, 0, 0);
+  scene.add(new T.AmbientLight(0xffffff, 0.6));
+  const key = new T.DirectionalLight(0xffffff, 1.3); key.position.set(3, 5, 4); scene.add(key);
+  const fill = new T.DirectionalLight(0xa855f7, 0.6); fill.position.set(-3, -2, -4); scene.add(fill);
+  const rim = new T.DirectionalLight(0xec4899, 0.5); rim.position.set(0, -3, 3); scene.add(rim);
+  const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setSize(180, 180); renderer.setPixelRatio(1); renderer.setClearColor(0x000000, 0);
+  renderer.outputEncoding = T.sRGBEncoding;
+  const thumbs = {};
+  for (const typeId of Object.keys(NFT_TYPES)) {
+    const mesh = createNFTMesh(typeId);
+    if (!mesh) continue;
+    scene.add(mesh);
+    mesh.rotation.y = 0.5; mesh.rotation.x = 0.15;
+    renderer.render(scene, camera);
+    thumbs[typeId] = renderer.domElement.toDataURL('image/png');
+    scene.remove(mesh); disposeObj(mesh);
+  }
+  renderer.dispose();
+  return thumbs;
+}
+
+async function initNFTThumbnails() {
+  if (nftThumbsLoading || nftThumbsReady) return;
+  nftThumbsLoading = true;
+  try {
+    if (!window.THREE) { nftThumbsLoading = false; return; }
+    nftThumbs = await generateNFTThumbnails();
+    nftThumbsReady = true;
+    renderAll();
+  } catch (e) { console.warn('NFT thumbnails failed:', e); }
+  nftThumbsLoading = false;
+}
+
+let detailViewer = null;
+function destroyDetailViewer() {
+  if (!detailViewer) return;
+  cancelAnimationFrame(detailViewer.animId);
+  try { detailViewer.renderer.dispose(); } catch {}
+  if (detailViewer.canvas && detailViewer.canvas.parentNode) detailViewer.canvas.parentNode.removeChild(detailViewer.canvas);
+  document.removeEventListener('mousemove', detailViewer.onMove);
+  document.removeEventListener('touchmove', detailViewer.onMove);
+  document.removeEventListener('mouseup', detailViewer.onEnd);
+  document.removeEventListener('touchend', detailViewer.onEnd);
+  detailViewer = null;
+}
+
+function createDetail3DViewer(typeId, container) {
+  destroyDetailViewer();
+  if (!window.THREE) return;
+  const T = window.THREE;
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera(45, 1, 0.1, 100);
+  camera.position.set(0, 0.3, 5.2); camera.lookAt(0, 0, 0);
+  scene.add(new T.AmbientLight(0xffffff, 0.55));
+  const key = new T.DirectionalLight(0xffffff, 1.4); key.position.set(4, 6, 5); scene.add(key);
+  const fill = new T.DirectionalLight(0xa855f7, 0.6); fill.position.set(-4, -3, -4); scene.add(fill);
+  const rim = new T.DirectionalLight(0xec4899, 0.5); rim.position.set(0, -5, 3); scene.add(rim);
+  const mesh = createNFTMesh(typeId);
+  if (!mesh) return;
+  scene.add(mesh);
+  const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+  const size = Math.min(container.clientWidth || 240, 240);
+  renderer.setSize(size, size);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputEncoding = T.sRGBEncoding;
+  container.appendChild(renderer.domElement);
+  const canvas = renderer.domElement;
+  canvas.style.cursor = 'grab'; canvas.style.touchAction = 'none'; canvas.style.display = 'block';
+
+  let isDragging = false, prevX = 0, prevY = 0;
+  let targetRotX = 0.15, targetRotY = 0.5, rotX = 0.15, rotY = 0.5, autoRotate = true;
+  const onStart = (e) => { isDragging = true; autoRotate = false; const p = e.touches ? e.touches[0] : e; prevX = p.clientX; prevY = p.clientY; canvas.style.cursor = 'grabbing'; };
+  const onMove = (e) => {
+    if (!isDragging) return;
+    e.preventDefault();
+    const p = e.touches ? e.touches[0] : e;
+    targetRotY += (p.clientX - prevX) * 0.01;
+    targetRotX += (p.clientY - prevY) * 0.01;
+    targetRotX = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, targetRotX));
+    prevX = p.clientX; prevY = p.clientY;
+  };
+  const onEnd = () => { isDragging = false; canvas.style.cursor = 'grab'; setTimeout(() => { autoRotate = true; }, 1200); };
+  canvas.addEventListener('mousedown', onStart);
+  canvas.addEventListener('touchstart', onStart, { passive: true });
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('touchmove', onMove, { passive: false });
+  document.addEventListener('mouseup', onEnd);
+  document.addEventListener('touchend', onEnd);
+
+  let animId;
+  const animate = () => {
+    animId = requestAnimationFrame(animate);
+    if (autoRotate) targetRotY += 0.008;
+    rotX += (targetRotX - rotX) * 0.15;
+    rotY += (targetRotY - rotY) * 0.15;
+    mesh.rotation.x = rotX;
+    mesh.rotation.y = rotY;
+    renderer.render(scene, camera);
+  };
+  animate();
+  detailViewer = { animId, renderer, scene, mesh, canvas, onMove, onEnd };
+}
+
+/* ============================================================
+   STATE
+   ============================================================ */
+function createDefaultState() {
+  const s = {
+    theme: 'dark', compact: false, sound: true, notifications: false, pixelation: 0,
+    currentEmail: null, currentServer: 'home', currentChannel: 'dm-alex',
+    replyTo: null, oldCounter: 0,
+    accounts: {
+      [ADMIN_EMAIL]: {
+        password: ADMIN_PASSWORD,
+        profile: {
+          name: 'Vadim', color: '#6366f1', status: 'online',
+          vibe: 'electric', bio: 'Создатель meFine', fansy: 1000,
+          avatar: '👑', avatarNFT: null, isAdmin: true, ownedNFTs: [],
+          registeredAt: now() - 100 * 86400000,
+          usernameChangedAt: null, passwordChangedAt: null,
+          isOld: true, oldNumber: 1, verified: true, banned: false
+        }
+      }
+    },
+    servers: [
+      { id: 'home', name: 'meFine', icon: '🏠', type: 'home' },
+      { id: 'market', name: 'Market', icon: '🛒', type: 'market', color: '#f59e0b' },
+      { id: 'hq', name: 'meFine HQ', icon: 'M', color: '#6366f1', type: 'server' },
+      { id: 'design', name: 'Design Club', icon: 'D', color: '#ec4899', type: 'server' },
+      { id: 'dev', name: 'Dev Lounge', icon: 'Д', color: '#10b981', type: 'server' }
+    ],
+    channels: {
+      home: [
+        { id: 'dm-alex', name: 'Alex', type: 'dm', userId: 'u1' },
+        { id: 'dm-marina', name: 'Marina', type: 'dm', userId: 'u2' },
+        { id: 'dm-bot', name: 'meFine Bot', type: 'dm', userId: 'bot' }
+      ],
+      market: [
+        { id: 'marketplace', name: 'marketplace', type: 'market', topic: 'Уникальные 3D NFT' },
+        { id: 'collection', name: 'my-nfts', type: 'collection', topic: 'Ваша коллекция' }
+      ],
+      hq: [
+        { id: 'general', name: 'general', type: 'text', topic: 'Добро пожаловать в meFine HQ' },
+        { id: 'announcements', name: 'announcements', type: 'text', topic: 'Только важные объявления' },
+        { id: 'random', name: 'random', type: 'text', topic: 'Всё что угодно' }
+      ],
+      design: [
+        { id: 'inspiration', name: 'inspiration', type: 'text', topic: 'Вдохновение' },
+        { id: 'critique', name: 'critique', type: 'text', topic: 'Критика' }
+      ],
+      dev: [
+        { id: 'frontend', name: 'frontend', type: 'text', topic: 'Всё про фронтенд' },
+        { id: 'backend', name: 'backend', type: 'text', topic: 'Серверная часть' }
+      ]
+    },
+    users: {
+      me: null,
+      u1: { id: 'u1', name: 'Alex', color: '#ec4899', status: 'online', vibe: 'hype', bio: 'Люблю дизайн и кофе ☕', fansy: 24, avatar: '🎨', avatarNFT: null, ownedNFTs: [], registeredAt: now() - 45 * 86400000, isOld: true, oldNumber: 2, verified: true, banned: false },
+      u2: { id: 'u2', name: 'Marina', color: '#f59e0b', status: 'idle', vibe: 'focused', bio: 'Фронтенд-разработчик', fansy: 18, avatar: '🌸', avatarNFT: null, ownedNFTs: [], registeredAt: now() - 30 * 86400000, isOld: false, oldNumber: 0, verified: false, banned: false },
+      u3: { id: 'u3', name: 'Dmitry', color: '#10b981', status: 'online', vibe: 'electric', bio: 'Backend & DevOps', fansy: 52, avatar: '⚡', avatarNFT: null, ownedNFTs: [], registeredAt: now() - 60 * 86400000, isOld: true, oldNumber: 3, verified: false, banned: false },
+      u4: { id: 'u4', name: 'Sofia', color: '#3b82f6', status: 'offline', vibe: 'dreamy', bio: 'UX-исследователь', fansy: 9, avatar: '🌙', avatarNFT: null, ownedNFTs: [], registeredAt: now() - 15 * 86400000, isOld: false, oldNumber: 0, verified: false, banned: false },
+      bot: { id: 'bot', name: 'meFine Bot', color: '#8b5cf6', status: 'bot', vibe: 'mystic', bio: 'Официальный бот', fansy: 0, avatar: '🤖', avatarNFT: null, ownedNFTs: [], registeredAt: now() - 100 * 86400000, isOld: false, oldNumber: 0, verified: true, banned: false }
+    },
+    messages: {
+      'dm-alex': [
+        { id: 'm1', authorId: 'u1', content: 'Привет! Как продвигается новый дизайн?', ts: now() - 3600000, reactions: [] },
+        { id: 'm2', authorId: 'me', content: 'Привет! Почти готов, осталось пару штрихов 🎨', ts: now() - 3500000, reactions: [{ emoji: '🔥', users: ['u1'] }] }
+      ],
+      'dm-marina': [{ id: 'm3', authorId: 'u2', content: 'Слушай, ты видел новый релиз?', ts: now() - 7200000, reactions: [] }],
+      'dm-bot': [{ id: 'm4', authorId: 'bot', content: 'Добро пожаловать в **meFine**! Напиши `!help`.', ts: now() - 86400000, reactions: [] }],
+      'general': [
+        { id: 'm5', authorId: 'u3', content: 'Всем привет! Кто-нибудь пробовал новый API?', ts: now() - 1800000, reactions: [] },
+        { id: 'm6', authorId: 'u2', content: 'Да, работает отлично! ⚡', ts: now() - 1700000, reactions: [{ emoji: '👍', users: ['u3','u1'] }] },
+        { id: 'm7', authorId: 'u1', content: 'Согласен. Дизайн тоже стал чище.', ts: now() - 1600000, reactions: [] }
+      ],
+      'announcements': [{ id: 'm8', authorId: 'bot', content: '📢 **meFine 3.0** — NFT-маркет, 3D-модели, Fansy в единицах!', ts: now() - 86400000, reactions: [{ emoji: '🎉', users: ['u1','u2','u3'] }] }],
+      'random': [{ id: 'm9', authorId: 'u1', content: 'Кто хочет в кино сегодня? 🍿', ts: now() - 900000, reactions: [] }],
+      'inspiration': [{ id: 'm10', authorId: 'u4', content: 'Нашла потрясающий референс.', ts: now() - 5400000, reactions: [{ emoji: '😍', users: ['u1'] }] }],
+      'critique': [{ id: 'm11', authorId: 'u2', content: 'Нужна критика по лендингу.', ts: now() - 3600000, reactions: [] }],
+      'frontend': [{ id: 'm12', authorId: 'u2', content: 'CSS `:has()` — магия.', ts: now() - 2700000, reactions: [] }],
+      'backend': [{ id: 'm13', authorId: 'u3', content: 'Перевёл всё на микросервисы 😅', ts: now() - 4200000, reactions: [] }]
+    },
+    transactions: [],
+    nftInstances: [],
+    nftSerialCounter: 1000
+  };
+  let counter = 1000;
+  for (const typeId of Object.keys(NFT_TYPES)) {
+    for (let i = 0; i < 3; i++) {
+      s.nftInstances.push({ instanceId: uid(), typeId, serial: String(counter++).padStart(4, '0'), ownerId: null });
+    }
+  }
+  s.nftSerialCounter = counter;
+  return s;
+}
+
+let state = loadState();
+let profileDraft = null;
+let activePicker = null;
+let profileAvatarTab = 'emoji';
+let messagesDelegated = false;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('mefine-v7') || localStorage.getItem('mefine-v6') || localStorage.getItem('mefine-v5');
+    if (!raw) return createDefaultState();
+    const saved = JSON.parse(raw);
+    const def = createDefaultState();
+    const merged = { ...def, ...saved };
+    if (!merged.accounts) merged.accounts = {};
+    if (!merged.accounts[ADMIN_EMAIL]) merged.accounts[ADMIN_EMAIL] = def.accounts[ADMIN_EMAIL];
+    if (!merged.transactions) merged.transactions = [];
+    if (!merged.nftInstances || !merged.nftInstances.length) merged.nftInstances = def.nftInstances;
+    if (!merged.nftSerialCounter) merged.nftSerialCounter = def.nftSerialCounter;
+    if (!merged.oldCounter) merged.oldCounter = 5;
+
+    // Migration: scale old large fansy balances down
+    const savedVersion = parseInt(localStorage.getItem('mefine-version') || '6');
+    if (savedVersion < 7) {
+      if (merged.users) {
+        for (const id in merged.users) {
+          const u = merged.users[id];
+          if (u && typeof u.fansy === 'number' && u.fansy > 100) {
+            u.fansy = roundFansy(u.fansy / 100);
+          }
+        }
+      }
+      if (merged.accounts) {
+        for (const email in merged.accounts) {
+          const acc = merged.accounts[email];
+          if (acc && acc.profile && typeof acc.profile.fansy === 'number' && acc.profile.fansy > 100) {
+            acc.profile.fansy = roundFansy(acc.profile.fansy / 100);
+          }
+        }
+      }
+      localStorage.setItem('mefine-version', '7');
+    }
+
+    if (merged.users) {
+      for (const id in merged.users) {
+        const u = merged.users[id];
+        if (!u) continue;
+        if (typeof u.fansy !== 'number') u.fansy = id === 'me' ? 50 : Math.round((Math.random() * 20 + 5) * 100) / 100;
+        if (!('avatarNFT' in u)) u.avatarNFT = null;
+        if (!('ownedNFTs' in u)) u.ownedNFTs = [];
+        if (!('avatar' in u)) u.avatar = null;
+        if (!u.registeredAt) u.registeredAt = now() - Math.floor(Math.random() * 100 * 86400000);
+        if (!('isOld' in u)) u.isOld = false;
+        if (!('oldNumber' in u)) u.oldNumber = 0;
+        if (!('verified' in u)) u.verified = false;
+        if (!('banned' in u)) u.banned = false;
+      }
+    }
+    return merged;
+  } catch { return createDefaultState(); }
+}
+
+function saveState() {
+  if (state.currentEmail && state.accounts[state.currentEmail] && state.users.me) {
+    const { id, ...profile } = state.users.me;
+    state.accounts[state.currentEmail].profile = profile;
+  }
+  try { localStorage.setItem('mefine-v7', JSON.stringify(state)); } catch {}
+}
+
+function currentServer() { return state.servers.find(s => s.id === state.currentServer) || state.servers[0]; }
+function currentChannels() { return state.channels[state.currentServer] || []; }
+function currentChannel() { return currentChannels().find(c => c.id === state.currentChannel) || currentChannels()[0]; }
+function getUser(id) {
+  if (id === 'me') return state.users.me || { id: 'me', name: 'Unknown', color: '#666', status: 'offline', vibe: 'chill', fansy: 0 };
+  return state.users[id] || { id, name: 'Unknown', color: '#666', status: 'offline', vibe: 'chill', fansy: 0 };
+}
+function getMessages(cid) { if (!state.messages[cid]) state.messages[cid] = []; return state.messages[cid]; }
+function isAdmin() { return !!(state.users.me && state.users.me.isAdmin); }
+function getNFTInstance(id) { return state.nftInstances.find(n => n.instanceId === id); }
+function getUserNFTs(uid) { return state.nftInstances.filter(n => n.ownerId === uid); }
+function getMarketNFTs() { return state.nftInstances.filter(n => n.ownerId === null); }
+
+function mintNFT(typeId, ownerId = null) {
+  const serial = String(state.nftSerialCounter++).padStart(4, '0');
+  const inst = { instanceId: uid(), typeId, serial, ownerId };
+  state.nftInstances.push(inst);
+  return inst;
+}
+
+function buyNFT(instanceId) {
+  const inst = getNFTInstance(instanceId);
+  if (!inst) return { error: 'NFT не найден' };
+  if (inst.ownerId !== null) return { error: 'Уже куплен' };
+  const t = NFT_TYPES[inst.typeId];
+  if (!t) return { error: 'Неизвестный тип' };
+  const me = state.users.me;
+  if (roundFansy(me.fansy) < t.price) return { error: `Нужно ${formatFansy(t.price)} F, у вас ${formatFansy(me.fansy)} F` };
+  me.fansy = roundFansy(me.fansy - t.price);
+  inst.ownerId = 'me';
+  if (!me.ownedNFTs) me.ownedNFTs = [];
+  me.ownedNFTs.push(instanceId);
+  state.transactions.unshift({ from: 'me', to: 'market', amount: t.price, ts: now(), type: 'nft_buy', nftName: t.name });
+  if (state.transactions.length > 100) state.transactions.length = 100;
+  saveState();
+  return { success: true };
+}
+
+function sellNFT(instanceId) {
+  const inst = getNFTInstance(instanceId);
+  if (!inst) return { error: 'NFT не найден' };
+  if (inst.ownerId !== 'me') return { error: 'Не ваш NFT' };
+  const t = NFT_TYPES[inst.typeId];
+  if (!t) return { error: 'Неизвестный тип' };
+  const refund = roundFansy(t.price * 0.7);
+  state.users.me.fansy = roundFansy((state.users.me.fansy || 0) + refund);
+  inst.ownerId = null;
+  if (state.users.me.ownedNFTs) state.users.me.ownedNFTs = state.users.me.ownedNFTs.filter(id => id !== instanceId);
+  if (state.users.me.avatarNFT === instanceId) state.users.me.avatarNFT = null;
+  state.transactions.unshift({ from: 'market', to: 'me', amount: refund, ts: now(), type: 'nft_sell', nftName: t.name });
+  if (state.transactions.length > 100) state.transactions.length = 100;
+  saveState();
+  return { success: true, refund };
+}
+
+function setNFTAsAvatar(instanceId) {
+  const inst = getNFTInstance(instanceId);
+  if (!inst) return { error: 'NFT не найден' };
+  if (inst.ownerId !== 'me') return { error: 'Не ваш NFT' };
+  state.users.me.avatarNFT = instanceId;
+  state.users.me.avatar = null;
+  saveState();
+  return { success: true };
+}
+
+/* ============================================================
+   USERNAME / PASSWORD
+   ============================================================ */
+function isUsernameTaken(name, excludeEmail) {
+  const lc = name.toLowerCase().trim();
+  for (const email in state.accounts) {
+    if (email === excludeEmail) continue;
+    const p = state.accounts[email].profile;
+    if (p && p.name && p.name.toLowerCase().trim() === lc) return true;
+  }
+  return false;
+}
+
+function getUsernameCooldown(profile) {
+  if (!profile.usernameChangedAt) return { ok: true, remaining: 0 };
+  const diff = Date.now() - profile.usernameChangedAt;
+  if (diff >= SEVEN_DAYS) return { ok: true, remaining: 0 };
+  return { ok: false, remaining: SEVEN_DAYS - diff };
+}
+
+function getPasswordCooldown(profile) {
+  if (!profile.passwordChangedAt) return { ok: true, remaining: 0 };
+  const diff = Date.now() - profile.passwordChangedAt;
+  if (diff >= SEVEN_DAYS) return { ok: true, remaining: 0 };
+  return { ok: false, remaining: SEVEN_DAYS - diff };
+}
+
+/* ============================================================
+   NOTIFICATIONS
+   ============================================================ */
+let audioCtx = null;
+function playBeep() {
+  if (!state.sound) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.frequency.value = 900;
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.15);
+  } catch (e) {}
+}
+
+function sendNotification(title, body) {
+  if (!state.notifications) return;
+  if (document.hasFocus()) return;
+  if (!('Notification' in window)) return;
+  if (Notification.permission !== 'granted') return;
+  try {
+    new Notification(title, { body, tag: 'mefine-' + title, silent: !state.sound });
+  } catch (e) {}
+}
+
+/* ============================================================
+   AUTH
+   ============================================================ */
+function switchAuthTab(tab) {
+  $$('.auth-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  $('#loginForm').hidden = tab !== 'login';
+  $('#registerForm').hidden = tab !== 'register';
+  hideAuthError();
+}
+function showAuthError(msg) { const el = $('#authError'); el.textContent = msg; el.classList.add('visible'); }
+function hideAuthError() { $('#authError').classList.remove('visible'); }
+
+function login(email, password) {
+  const acc = state.accounts[email];
+  if (!acc) return showAuthError('Аккаунт не найден');
+  if (acc.password !== password) return showAuthError('Неверный пароль');
+  state.currentEmail = email;
+  state.users.me = { id: 'me', ...acc.profile };
+  saveState();
+  startApp();
+}
+
+function register(email, name, password) {
+  if (!email || !name || !password) return showAuthError('Заполните все поля');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAuthError('Неверный email');
+  if (password.length < 6) return showAuthError('Пароль минимум 6 символов');
+  if (state.accounts[email]) return showAuthError('Email уже занят');
+  if (isUsernameTaken(name)) return showAuthError('Это имя уже занято');
+  const isAdm = email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+  const profile = {
+    name: name.trim(), color: avatarColor(name), status: 'online',
+    vibe: 'chill', bio: '', fansy: isAdm ? 1000 : 10,
+    avatar: null, avatarNFT: null, ownedNFTs: [], isAdmin: isAdm,
+    registeredAt: now(), usernameChangedAt: null, passwordChangedAt: null,
+    isOld: isAdm, oldNumber: 0, verified: isAdm, banned: false
+  };
+  state.accounts[email] = { password, profile };
+  state.currentEmail = email;
+  state.users.me = { id: 'me', ...profile };
+  saveState();
+  startApp();
+  toast(isAdm ? '👑 Админ, добро пожаловать!' : '✨ Добро пожаловать!');
+}
+
+function logout() {
+  saveState();
+  state.currentEmail = null;
+  state.users.me = null;
+  saveState();
+  $('#app').classList.add('hidden');
+  $('#authScreen').style.display = 'flex';
+  $('#loginEmail').value = '';
+  $('#loginPassword').value = '';
+  hideAuthError();
+}
+
+/* ============================================================
+   AVATAR RENDERING
+   ============================================================ */
+function renderAvatarHTML(user) {
+  if (user.avatarNFT) {
+    const inst = getNFTInstance(user.avatarNFT);
+    if (inst) {
+      if (nftThumbsReady && nftThumbs[inst.typeId]) return `<img src="${nftThumbs[inst.typeId]}" alt="" draggable="false">`;
+      return initials(user.name);
+    }
+  }
+  if (user.avatar) return user.avatar;
+  return initials(user.name);
+}
+
+/* ============================================================
+   RAIL
+   ============================================================ */
+function renderRail() {
+  const rail = $('#rail');
+  const home = state.servers.filter(s => s.type === 'home');
+  const market = state.servers.filter(s => s.type === 'market');
+  const servers = state.servers.filter(s => s.type === 'server');
+  let html = '';
+  for (const s of home) {
+    const b = getUnreadCount(s.id);
+    html += `<button class="rail-btn ${state.currentServer === s.id ? 'active' : ''}" data-server="${s.id}" title="${s.name}">${s.icon}${b ? `<span class="badge">${b}</span>` : ''}</button>`;
+  }
+  html += `<div class="rail-divider"></div>`;
+  for (const s of market) html += `<button class="rail-btn market-btn ${state.currentServer === s.id ? 'active' : ''}" data-server="${s.id}" title="${s.name}">${s.icon}</button>`;
+  html += `<div class="rail-divider"></div>`;
+  for (const s of servers) {
+    const b = getUnreadCount(s.id);
+    const color = s.color || avatarColor(s.name);
+    html += `<button class="rail-btn ${state.currentServer === s.id ? 'active' : ''}" data-server="${s.id}" title="${s.name}" style="${state.currentServer === s.id ? `background:${color}` : ''}">${s.icon}${b ? `<span class="badge">${b}</span>` : ''}</button>`;
+  }
+  html += `<div class="rail-divider"></div><button class="rail-btn add-server" id="addServer" title="Добавить сервер">+</button>`;
+  rail.innerHTML = html;
+  rail.querySelectorAll('.rail-btn[data-server]').forEach(b => b.addEventListener('click', () => switchServer(b.dataset.server)));
+  const add = $('#addServer');
+  if (add) add.addEventListener('click', addServer);
+}
+
+function getUnreadCount(sid) {
+  if (sid === state.currentServer) return 0;
+  const channels = state.channels[sid] || [];
+  let count = 0;
+  for (const ch of channels) {
+    if (ch.type !== 'text' && ch.type !== 'dm') continue;
+    if (ch.id === state.currentChannel) continue;
+    count += (state.messages[ch.id] || []).filter(m => m.authorId !== 'me' && !m.read).length;
+  }
+  return count > 99 ? '99+' : count || '';
+}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+function renderSidebar() {
+  const server = currentServer();
+  $('#brandContext').textContent = server.type === 'home' ? 'meFine' : server.name;
+  const channels = currentChannels();
+  const q = ($('#search').value || '').toLowerCase();
+  let html = '';
+  if (server.type === 'home') {
+    html += `<div class="sidebar-section">Личные сообщения</div>`;
+    for (const ch of channels.filter(c => c.name.toLowerCase().includes(q))) {
+      const user = getUser(ch.userId);
+      const msgs = getMessages(ch.id);
+      const last = msgs[msgs.length - 1];
+      const lastText = last ? (last.authorId === 'me' ? 'Вы: ' : '') + last.content.slice(0, 40) : 'Нет сообщений';
+      const color = user.color || avatarColor(user.name);
+      html += `<div class="channel-item dm-item ${state.currentChannel === ch.id ? 'active' : ''}" data-channel="${ch.id}">
+        <div class="avatar" style="background:${color}">${renderAvatarHTML(user)}<span class="status-dot ${user.status}"></span></div>
+        <div class="dm-info">
+          <div class="dm-name">${escapeHtml(user.name)}${user.verified ? '<span class="verified-badge" style="width:12px;height:12px;font-size:8px">✓</span>' : ''}${user.isOld ? `<span class="old-pin" data-old="${user.oldNumber}" style="min-width:14px;height:14px;padding:0 3px;font-size:8px">${user.oldNumber}</span>` : ''}</div>
+          <div class="dm-last">${escapeHtml(lastText)}</div>
+        </div>
+      </div>`;
+    }
+  } else if (server.type === 'market') {
+    html += `<div class="sidebar-section">NFT Маркет</div>`;
+    for (const ch of channels.filter(c => c.name.toLowerCase().includes(q))) {
+      const icon = ch.type === 'market' ? '🛒' : '💼';
+      html += `<div class="channel-item ${state.currentChannel === ch.id ? 'active' : ''}" data-channel="${ch.id}">
+        <span class="channel-icon">${icon}</span>
+        <span class="channel-name">${escapeHtml(ch.type === 'market' ? 'Маркетплейс' : 'Моя коллекция')}</span>
+      </div>`;
+    }
+  } else {
+    html += `<div class="sidebar-section">Текстовые каналы</div>`;
+    for (const ch of channels.filter(c => c.name.toLowerCase().includes(q))) {
+      html += `<div class="channel-item ${state.currentChannel === ch.id ? 'active' : ''}" data-channel="${ch.id}">
+        <span class="channel-icon">#</span>
+        <span class="channel-name">${escapeHtml(ch.name)}</span>
+      </div>`;
+    }
+  }
+  $('#sidebarList').innerHTML = html;
+  $$('#sidebarList .channel-item').forEach(el => el.addEventListener('click', () => switchChannel(el.dataset.channel)));
+}
+
+/* ============================================================
+   USER BAR
+   ============================================================ */
+function renderUserBar() {
+  const me = state.users.me;
+  if (!me) return;
+  const color = me.color || avatarColor(me.name);
+  const vibe = getVibe(me.vibe);
+  const av = $('#myAvatar');
+  av.style.background = color;
+  av.innerHTML = renderAvatarHTML(me);
+  $('#myName').textContent = me.name;
+  const badge = $('#myVibeBadge');
+  badge.textContent = vibe.emoji;
+  $('#myStatus').textContent = me.status;
+  $('#myStatus').style.color = me.status === 'online' ? 'var(--success)' : me.status === 'idle' ? 'var(--warning)' : 'var(--txt-2)';
+  $('#fansyPillAmount').textContent = formatFansy(me.fansy) + ' F';
+  $('#chatVibeFloor').style.setProperty('--floor-color', vibe.color);
+  // admin button visibility
+  const qAdmin = $('#quickAdmin');
+  if (qAdmin) qAdmin.hidden = !isAdmin();
+}
+
+/* ============================================================
+   CHAT HEADER
+   ============================================================ */
+function renderChatHeader() {
+  const ch = currentChannel();
+  if (!ch) return;
+  if (ch.type === 'dm') {
+    const u = getUser(ch.userId);
+    $('#chatIcon').textContent = '@';
+    $('#chatName').textContent = u.name;
+    $('#chatTopic').textContent = u.bio || '';
+  } else if (ch.type === 'market') { $('#chatIcon').textContent = '🛒'; $('#chatName').textContent = 'Маркетплейс'; $('#chatTopic').textContent = ch.topic || ''; }
+  else if (ch.type === 'collection') { $('#chatIcon').textContent = '💼'; $('#chatName').textContent = 'Моя коллекция'; $('#chatTopic').textContent = ch.topic || ''; }
+  else { $('#chatIcon').textContent = '#'; $('#chatName').textContent = ch.name; $('#chatTopic').textContent = ch.topic || ''; }
+}
+
+/* ============================================================
+   CHAT AREA SWITCH
+   ============================================================ */
+function renderChatArea(scroll = true) {
+  const ch = currentChannel();
+  if (!ch) return;
+  const messagesEl = $('#messages');
+  const composer = $('.composer');
+  const typingEl = $('#typingIndicator');
+  if (ch.type === 'market' || ch.type === 'collection') {
+    messagesEl.style.display = 'none';
+    composer.style.display = 'none';
+    typingEl.style.display = 'none';
+    let mv = $('.market-view');
+    if (!mv) { mv = document.createElement('div'); mv.className = 'market-view'; $('.chat').appendChild(mv); }
+    mv.style.display = 'block';
+    if (ch.type === 'market') renderMarketView(mv);
+    else renderCollectionView(mv);
+  } else {
+    messagesEl.style.display = 'flex';
+    composer.style.display = 'block';
+    const mv = $('.market-view');
+    if (mv) mv.style.display = 'none';
+    renderMessages(scroll);
+  }
+}
+
+/* ============================================================
+   MARKET / COLLECTION
+   ============================================================ */
+function renderMarketView(container) {
+  const available = getMarketNFTs();
+  const me = state.users.me;
+  const totalValue = available.reduce((s, n) => s + roundFansy(NFT_TYPES[n.typeId]?.price || 0), 0);
+  container.innerHTML = `
+    <div class="market-hero"><div class="market-hero-content">
+      <h2>🛒 NFT Маркетплейс</h2>
+      <p>Настоящие 3D-модели. Крути, рассматривай, покупай.</p>
+      <div class="market-stats">
+        <div class="market-stat"><div class="market-stat-value">${available.length}</div><div class="market-stat-label">Лотов</div></div>
+        <div class="market-stat"><div class="market-stat-value">${formatFansy(totalValue)} F</div><div class="market-stat-label">Стоимость</div></div>
+        <div class="market-stat"><div class="market-stat-value">${formatFansy(me.fansy)} F</div><div class="market-stat-label">Твой баланс</div></div>
+      </div>
+    </div></div>
+    <div class="nft-grid" id="marketGrid"></div>
+  `;
+  const grid = container.querySelector('#marketGrid');
+  if (!available.length) { grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--txt-2);font-size:14px">Все NFT раскуплены 🎉</div>`; return; }
+  grid.innerHTML = available.map((inst, i) => renderNFTCard(inst, i)).join('');
+  grid.querySelectorAll('.nft-card').forEach(card => card.addEventListener('click', () => openNFTDetail(card.dataset.instanceId, 'market')));
+}
+
+function renderCollectionView(container) {
+  const owned = getUserNFTs('me');
+  const me = state.users.me;
+  container.innerHTML = `
+    <div class="market-hero"><div class="market-hero-content">
+      <h2>💼 Моя коллекция</h2>
+      <p>Твои 3D NFT. Крути, ставь на аватар, продавай.</p>
+      <div class="market-stats">
+        <div class="market-stat"><div class="market-stat-value">${owned.length}</div><div class="market-stat-label">NFT</div></div>
+        <div class="market-stat"><div class="market-stat-value">${formatFansy(me.fansy)} F</div><div class="market-stat-label">Баланс</div></div>
+      </div>
+    </div></div>
+    <div class="nft-grid" id="collectionGrid"></div>
+  `;
+  const grid = container.querySelector('#collectionGrid');
+  if (!owned.length) { grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--txt-2);font-size:14px">У тебя нет NFT. Загляни в <b>Маркетплейс</b> 🛒</div>`; return; }
+  grid.innerHTML = owned.map((inst, i) => renderNFTCard(inst, i)).join('');
+  grid.querySelectorAll('.nft-card').forEach(card => card.addEventListener('click', () => openNFTDetail(card.dataset.instanceId, 'collection')));
+}
+
+function renderNFTCard(inst, idx = 0) {
+  const t = NFT_TYPES[inst.typeId];
+  if (!t) return '';
+  const r = RARITY[t.rarity];
+  const owned = inst.ownerId === 'me';
+  const thumb = nftThumbsReady ? nftThumbs[inst.typeId] : null;
+  const modelHTML = thumb ? `<img src="${thumb}" alt="${t.name}" draggable="false">` : `<div class="model-fallback">${t.emoji}</div>`;
+  return `
+    <div class="nft-card" data-instance-id="${inst.instanceId}"
+         style="--nft-bg:${t.bgColor};--nft-border:${r.color};--nft-glow:${r.glow};--i:${idx}">
+      <div class="nft-card-bg-emoji">${t.emoji}</div>
+      <div class="nft-card-model">${modelHTML}</div>
+      <div class="nft-card-info">
+        <div class="nft-card-rarity" style="color:${r.color}">${r.name}</div>
+        <div class="nft-card-name">${t.name}</div>
+        <div class="nft-card-serial">#${inst.serial}</div>
+        ${owned ? `<div class="nft-card-owned">✓ Ваш</div>` : `<div class="nft-card-price"><span class="fansy-icon">F</span>${formatFansy(t.price)}</div>`}
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   NFT DETAIL MODAL — rebuilt each time for animation
+   ============================================================ */
+function openNFTDetail(instanceId, context) {
+  const inst = getNFTInstance(instanceId);
+  if (!inst) return;
+  const t = NFT_TYPES[inst.typeId];
+  if (!t) return;
+  const r = RARITY[t.rarity];
+  const owned = inst.ownerId === 'me';
+  const me = state.users.me;
+  const canAfford = roundFansy(me.fansy) >= t.price;
+
+  const overlay = $('#nftDetailOverlay');
+  overlay.innerHTML = `
+    <div class="modal nft-detail-modal">
+      <div class="nft-detail-pull">
+        <div class="nft-detail-card" id="nftDetailCard"
+             style="--nft-bg:${t.bgColor};--nft-border:${r.color};--nft-glow:${r.glow}">
+          <div class="nft-detail-bg-emoji">${t.emoji}</div>
+          <button class="icon-btn" id="nftCloseX" style="position:absolute;top:12px;right:12px;z-index:10;color:white;background:rgba(0,0,0,.5);width:32px;height:32px">✕</button>
+          <div class="nft-detail-header">
+            <div class="nft-detail-rarity" style="background:${r.color}">${r.name}</div>
+            <div class="nft-detail-serial">#${inst.serial}</div>
+          </div>
+          <div class="nft-detail-viewer" id="nftDetailViewer">
+            <div class="nft-detail-hint">↻ Крути мышью</div>
+          </div>
+          <div class="nft-detail-info">
+            <div class="nft-detail-name">${t.name}</div>
+            <div class="nft-detail-price"><span class="fansy-icon">F</span><span>${formatFansy(t.price)}</span></div>
+            ${owned ? `<div class="nft-detail-owned">✓ Этот NFT у тебя</div>` : ''}
+            <div class="nft-detail-actions" id="nftDetailActions"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const card = overlay.querySelector('#nftDetailCard');
+  card.querySelector('#nftCloseX').addEventListener('click', closeNFTDetail);
+
+  const actions = card.querySelector('#nftDetailActions');
+  if (context === 'market' && !owned) {
+    actions.innerHTML = `<button class="btn btn-ghost" id="nftCloseBtn">Закрыть</button>
+      <button class="btn btn-gold" id="nftBuyBtn" ${canAfford ? '' : 'disabled'}>${canAfford ? `Купить за ${formatFansy(t.price)} F` : 'Мало F'}</button>`;
+    actions.querySelector('#nftBuyBtn').addEventListener('click', () => handleBuyNFT(instanceId));
+    actions.querySelector('#nftCloseBtn').addEventListener('click', closeNFTDetail);
+  } else if (owned) {
+    const isAvatar = me.avatarNFT === instanceId;
+    actions.innerHTML = `<button class="btn btn-ghost" id="nftSellBtn">Продать (${formatFansy(roundFansy(t.price * 0.7))} F)</button>
+      <button class="btn btn-primary" id="nftAvatarBtn">${isAvatar ? '✓ На аватаре' : 'На аватар'}</button>`;
+    actions.querySelector('#nftSellBtn').addEventListener('click', () => handleSellNFT(instanceId));
+    actions.querySelector('#nftAvatarBtn').addEventListener('click', () => {
+      if (isAvatar) { state.users.me.avatarNFT = null; saveState(); renderAll(); toast('NFT снят с аватара'); closeNFTDetail(); }
+      else { const res = setNFTAsAvatar(instanceId); if (res.error) { toast('❌ ' + res.error); return; } renderAll(); toast('🎨 NFT установлен на аватар'); closeNFTDetail(); }
+    });
+  } else {
+    actions.innerHTML = `<button class="btn btn-ghost" id="nftCloseBtn" style="flex:1">Закрыть</button>`;
+    actions.querySelector('#nftCloseBtn').addEventListener('click', closeNFTDetail);
+  }
+
+  // Tilt on mousemove (limited to ±14deg)
+  let tiltRaf = null;
+  const onCardMove = (e) => {
+    if (tiltRaf) return;
+    tiltRaf = requestAnimationFrame(() => {
+      tiltRaf = null;
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`;
+    });
+  };
+  const onCardLeave = () => { card.style.transform = ''; };
+  card.addEventListener('mousemove', onCardMove);
+  card.addEventListener('mouseleave', onCardLeave);
+  card._onCardMove = onCardMove;
+  card._onCardLeave = onCardLeave;
+
+  overlay.classList.add('visible');
+  setTimeout(() => {
+    const viewer = card.querySelector('#nftDetailViewer');
+    if (viewer) createDetail3DViewer(inst.typeId, viewer);
+  }, 100);
+}
+
+function closeNFTDetail() {
+  const overlay = $('#nftDetailOverlay');
+  const card = $('#nftDetailCard');
+  if (card && card._onCardMove) {
+    card.removeEventListener('mousemove', card._onCardMove);
+    card.removeEventListener('mouseleave', card._onCardLeave);
+  }
+  destroyDetailViewer();
+  overlay.classList.remove('visible');
+  setTimeout(() => { overlay.innerHTML = ''; }, 300);
+}
+
+function handleBuyNFT(instanceId) {
+  const res = buyNFT(instanceId);
+  if (res.error) { toast('❌ ' + res.error); return; }
+  toast('💎 NFT куплен!');
+  closeNFTDetail();
+  renderAll();
+}
+
+function handleSellNFT(instanceId) {
+  if (!confirm('Продать NFT за 70% стоимости?')) return;
+  const res = sellNFT(instanceId);
+  if (res.error) { toast('❌ ' + res.error); return; }
+  toast(`💰 Возвращено ${formatFansy(res.refund)} F`);
+  closeNFTDetail();
+  renderAll();
+}
+
+/* ============================================================
+   MESSAGES
+   ============================================================ */
+function renderMessages(scroll = true) {
+  const container = $('#messages');
+  const ch = currentChannel();
+  if (!ch || (ch.type !== 'text' && ch.type !== 'dm')) return;
+  const msgs = getMessages(ch.id);
+  let html = '', lastAuthor = null, lastTs = 0, lastDate = '';
+  for (const msg of msgs) {
+    const author = getUser(msg.authorId);
+    const dateStr = formatDate(msg.ts);
+    if (dateStr !== lastDate) {
+      html += `<div class="date-divider">${dateStr}</div>`;
+      lastDate = dateStr; lastAuthor = null;
+    }
+    const grouped = msg.authorId === lastAuthor && msg.ts - lastTs < 5 * 60 * 1000;
+    html += renderMessage(msg, author, grouped);
+    lastAuthor = msg.authorId; lastTs = msg.ts;
+    msg.read = true;
+  }
+  container.innerHTML = html;
+  if (!messagesDelegated) { messagesDelegated = true; container.addEventListener('click', handleMessageClick); }
+  if (scroll) requestAnimationFrame(() => { container.scrollTop = container.scrollHeight; });
+}
+
+function handleMessageClick(e) {
+  const actionBtn = e.target.closest('.msg-action-btn');
+  if (actionBtn) {
+    e.stopPropagation();
+    const msgId = actionBtn.closest('.msg-group').dataset.id;
+    const action = actionBtn.dataset.action;
+    const chId = state.currentChannel;
+    if (action === 'react') showReactionPicker(actionBtn, msgId, chId);
+    else if (action === 'reply') setReply(msgId);
+    else if (action === 'delete') deleteMessage(msgId, chId);
+    return;
+  }
+  const reaction = e.target.closest('.reaction');
+  if (reaction) {
+    e.stopPropagation();
+    const msgId = reaction.closest('.msg-group').dataset.id;
+    toggleReaction(msgId, state.currentChannel, reaction.dataset.emoji);
+    return;
+  }
+  const author = e.target.closest('[data-author]');
+  if (author) {
+    e.stopPropagation();
+    showProfileCard(author, author.dataset.author);
+    return;
+  }
+}
+
+function renderMessage(msg, author, grouped) {
+  const isMe = msg.authorId === 'me';
+  const isBot = author.status === 'bot';
+  const isAdm = author.isAdmin;
+  const isOld = !!author.isOld && author.oldNumber > 0;
+  const isVerified = !!author.verified;
+  const isBanned = !!author.banned;
+  const color = author.color || avatarColor(author.name);
+  const vibe = getVibe(author.vibe);
+  const vibeColor = vibe.color;
+  const av = renderAvatarHTML(author);
+
+  let html = `<div class="msg-group ${grouped ? 'grouped' : ''}" data-id="${msg.id}" style="--vibe-color:${vibeColor}">
+    <div class="msg-avatar ${grouped ? 'spacer' : ''}" ${!grouped ? `style="background:${color};--vibe-color:${vibeColor}"` : ''} data-author="${author.id}">${!grouped ? av : ''}</div>
+    <div class="msg-body">`;
+
+  if (msg.replyTo) {
+    const ref = getMessages(currentChannel().id).find(m => m.id === msg.replyTo);
+    if (ref) {
+      const ra = getUser(ref.authorId);
+      html += `<div class="msg-reply-ref"><b>${escapeHtml(ra.name)}</b><span>${escapeHtml(ref.content.slice(0, 60))}</span></div>`;
+    }
+  }
+
+  if (!grouped) {
+    html += `<div class="msg-header">
+      <span class="msg-author" style="color:${color}" data-author="${author.id}">${escapeHtml(author.name)}</span>
+      ${isVerified ? `<span class="verified-badge" title="Верифицирован">✓</span>` : ''}
+      ${isOld ? `<span class="old-pin" data-old="${author.oldNumber}">${author.oldNumber}</span>` : ''}
+      ${isBot ? '<span class="msg-bot-tag">BOT</span>' : ''}
+      ${isAdm ? '<span class="msg-admin-tag">ADMIN</span>' : ''}
+      ${isBanned ? '<span class="msg-banned-tag">BANNED</span>' : ''}
+      <span class="msg-time">${formatTime(msg.ts)}</span>
+      ${msg.edited ? '<span class="msg-edited">(изменено)</span>' : ''}
+    </div>`;
+  }
+
+  html += `<div class="msg-content">${formatMessage(msg.content)}</div>`;
+
+  if (msg.reactions && msg.reactions.length) {
+    html += `<div class="msg-reactions">`;
+    for (const r of msg.reactions) {
+      const mine = r.users.includes('me');
+      html += `<div class="reaction ${mine ? 'mine' : ''}" data-emoji="${r.emoji}"><span>${r.emoji}</span><span class="count">${r.users.length}</span></div>`;
+    }
+    html += `</div>`;
+  }
+
+  html += `</div>
+    <div class="msg-actions">
+      <button class="msg-action-btn" data-action="react" title="Реакция">😊</button>
+      <button class="msg-action-btn" data-action="reply" title="Ответить">↩</button>
+      ${(isMe || isAdmin()) ? '<button class="msg-action-btn danger" data-action="delete" title="Удалить">🗑</button>' : ''}
+    </div>
+  </div>`;
+  return html;
+}
+
+/* ============================================================
+   MEMBERS
+   ============================================================ */
+function renderMembers() {
+  const list = $('#membersList');
+  const ch = currentChannel();
+  let members;
+  if (ch && ch.type === 'dm') members = [state.users.me, getUser(ch.userId)];
+  else members = Object.values(state.users).filter(u => u);
+  const groups = { online: [], idle: [], offline: [], bot: [] };
+  for (const m of members) { if (!m) continue; (groups[m.status] || groups.offline).push(m); }
+  let html = '';
+  const order = ['online', 'idle', 'bot', 'offline'];
+  const labels = { online: 'В сети', idle: 'Не активен', bot: 'Боты', offline: 'Не в сети' };
+  for (const key of order) {
+    if (!groups[key].length) continue;
+    html += `<div class="members-header">${labels[key]} — ${groups[key].length}</div>`;
+    for (const m of groups[key]) {
+      const color = m.color || avatarColor(m.name);
+      html += `<div class="member ${m.status === 'online' ? 'online' : ''}" data-author="${m.id}">
+        <div class="avatar" style="background:${color}" data-author="${m.id}">${renderAvatarHTML(m)}<span class="status-dot ${m.status}"></span></div>
+        <span class="member-name">${escapeHtml(m.name)}${m.verified ? '<span class="verified-badge" style="width:12px;height:12px;font-size:8px">✓</span>' : ''}${m.isOld ? `<span class="old-pin" data-old="${m.oldNumber}" style="min-width:14px;height:14px;padding:0 3px;font-size:8px">${m.oldNumber}</span>` : ''}</span>
+      </div>`;
+    }
+  }
+  list.innerHTML = html;
+  list.querySelectorAll('.member').forEach(el => el.addEventListener('click', (e) => { e.stopPropagation(); showProfileCard(el, el.dataset.author); }));
+}
+
+function renderAll() {
+  renderRail();
+  renderSidebar();
+  renderUserBar();
+  renderChatHeader();
+  renderChatArea();
+  renderMembers();
+  updateReplyBar();
+  // Banned state UI
+  const banner = $('#bannedBanner');
+  const input = $('#messageInput');
+  const sendBtn = $('#sendBtn');
+  if (state.users.me && state.users.me.banned) {
+    banner.hidden = false;
+    input.disabled = true;
+    input.placeholder = 'Вы забанены';
+    sendBtn.disabled = true;
+  } else {
+    banner.hidden = true;
+    input.disabled = false;
+    input.placeholder = 'Написать сообщение...';
+    sendBtn.disabled = !input.value.trim();
+  }
+}
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+function switchServer(sid) {
+  if (state.currentServer === sid) return;
+  state.currentServer = sid;
+  const chs = state.channels[sid] || [];
+  if (chs.length) state.currentChannel = chs[0].id;
+  state.replyTo = null;
+  saveState();
+  renderAll();
+  $('#app').classList.remove('mobile-menu-open');
+}
+function switchChannel(cid) {
+  if (state.currentChannel === cid) return;
+  state.currentChannel = cid;
+  state.replyTo = null;
+  saveState();
+  renderAll();
+  const ch = currentChannel();
+  if (ch && ['text', 'dm'].includes(ch.type)) $('#messageInput').focus();
+  $('#app').classList.remove('mobile-menu-open');
+}
+
+function ambientPulse(vibeColor) {
+  const chat = $('.chat');
+  let pulse = chat.querySelector('.ambient-pulse');
+  if (pulse) pulse.remove();
+  pulse = document.createElement('div');
+  pulse.className = 'ambient-pulse';
+  pulse.style.setProperty('--pulse-color', vibeColor);
+  chat.appendChild(pulse);
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1';
+  for (let i = 0; i < 6; i++) {
+    const p = document.createElement('div');
+    p.className = 'vibe-particle';
+    p.style.setProperty('--color', vibeColor);
+    p.style.left = (10 + Math.random() * 80) + '%';
+    p.style.animationDelay = (Math.random() * 0.3) + 's';
+    wrap.appendChild(p);
+  }
+  chat.appendChild(wrap);
+  setTimeout(() => { pulse.remove(); wrap.remove(); }, 1800);
+}
+
+function sendMessage() {
+  if (state.users.me && state.users.me.banned) { toast('❌ Вы забанены'); return; }
+  const input = $('#messageInput');
+  const content = input.value.trim();
+  if (!content) return;
+  const ch = currentChannel();
+  if (!ch) return;
+
+  const payMatch = content.match(/^\/pay\s+@?(\w+)\s+([\d.]+)$/i);
+  if (payMatch) {
+    const [, targetName, amountStr] = payMatch;
+    const amount = parseFloat(amountStr);
+    const target = Object.values(state.users).find(u => u && u.id !== 'me' && u.name.toLowerCase() === targetName.toLowerCase());
+    if (target) {
+      const result = transferFansy('me', target.id, amount);
+      if (result.error) { toast('❌ ' + result.error); input.value = ''; return; }
+      toast(`✅ Отправлено ${formatFansy(amount)} F → ${target.name}`);
+      input.value = ''; input.style.height = 'auto'; $('#sendBtn').disabled = true;
+      saveState(); renderMessages(); renderUserBar();
+      return;
+    }
+  }
+
+  const msg = { id: uid(), authorId: 'me', content, ts: now(), reactions: [], replyTo: state.replyTo || null };
+  getMessages(ch.id).push(msg);
+  state.replyTo = null;
+  input.value = '';
+  input.style.height = 'auto';
+  $('#sendBtn').disabled = true;
+  saveState();
+  renderMessages();
+  ambientPulse(getVibe(state.users.me.vibe).color);
+
+  if (ch.type === 'dm' && ch.userId === 'bot') scheduleBotReply(ch.id, content);
+  else if (ch.type === 'dm') scheduleUserReply(ch.id, ch.userId);
+  else if (Math.random() < 0.35) {
+    const others = Object.values(state.users).filter(u => u && u.id !== 'me' && u.status === 'online');
+    if (others.length) scheduleUserReply(ch.id, others[Math.floor(Math.random() * others.length)].id);
+  }
+}
+
+function scheduleUserReply(channelId, userId) {
+  const user = getUser(userId);
+  showTyping(`${user.name} печатает...`);
+  setTimeout(() => {
+    hideTyping();
+    const replies = ['Согласен!', 'Интересная мысль 🤔', 'Точно!', 'Ха, я как раз об этом думал.', 'Круто!', 'О, отличная идея! 💡'];
+    const content = replies[Math.floor(Math.random() * replies.length)];
+    getMessages(channelId).push({ id: uid(), authorId: userId, content, ts: now(), reactions: [] });
+    saveState();
+    if (state.currentChannel === channelId) {
+      renderMessages();
+      ambientPulse(getVibe(user.vibe).color);
+    }
+    playBeep();
+    sendNotification(user.name, content);
+  }, 1500 + Math.random() * 1500);
+}
+
+function scheduleBotReply(channelId, userMessage) {
+  const low = userMessage.toLowerCase();
+  let reply = 'Я тебя услышал! 👂';
+  if (/привет|hi|hello/.test(low)) reply = 'Привет! 👋';
+  else if (low.includes('!help')) reply = '**Команды:**\n• `!help` — справка\n• `!ping` — проверка\n• `/pay @user 1.5` — Fansy';
+  else if (low.includes('!ping')) reply = '🏓 Pong!';
+  showTyping('meFine Bot печатает...');
+  setTimeout(() => {
+    hideTyping();
+    getMessages(channelId).push({ id: uid(), authorId: 'bot', content: reply, ts: now(), reactions: [] });
+    saveState();
+    if (state.currentChannel === channelId) {
+      renderMessages();
+      ambientPulse(getVibe(state.users.bot.vibe).color);
+    }
+    playBeep();
+    sendNotification('meFine Bot', reply);
+  }, 1000 + Math.random() * 800);
+}
+
+function deleteMessage(msgId, chId) {
+  const msgs = getMessages(chId);
+  const i = msgs.findIndex(m => m.id === msgId);
+  if (i === -1) return;
+  const m = msgs[i];
+  if (m.authorId !== 'me' && !isAdmin()) { toast('❌ Нет прав'); return; }
+  msgs.splice(i, 1);
+  saveState();
+  renderMessages(false);
+  toast('Сообщение удалено');
+}
+
+function toggleReaction(msgId, chId, emoji) {
+  const msgs = getMessages(chId);
+  const msg = msgs.find(m => m.id === msgId);
+  if (!msg) return;
+  if (!msg.reactions) msg.reactions = [];
+  let r = msg.reactions.find(x => x.emoji === emoji);
+  if (!r) { r = { emoji, users: [] }; msg.reactions.push(r); }
+  const idx = r.users.indexOf('me');
+  if (idx === -1) r.users.push('me'); else r.users.splice(idx, 1);
+  if (r.users.length === 0) msg.reactions = msg.reactions.filter(x => x !== r);
+  saveState();
+  renderMessages(false);
+}
+
+function setReply(msgId) { state.replyTo = msgId; updateReplyBar(); $('#messageInput').focus(); }
+
+function updateReplyBar() {
+  const bar = $('#replyBar');
+  if (!state.replyTo) { bar.hidden = true; return; }
+  const msg = getMessages(state.currentChannel).find(m => m.id === state.replyTo);
+  if (!msg) { state.replyTo = null; bar.hidden = true; return; }
+  $('#replyAuthor').textContent = getUser(msg.authorId).name;
+  bar.hidden = false;
+}
+
+/* ============================================================
+   PICKERS
+   ============================================================ */
+function showReactionPicker(anchor, msgId, chId) {
+  closePickers();
+  const emojis = ['👍','❤️','😂','🔥','🎉','😮','😢','👀'];
+  const picker = document.createElement('div');
+  picker.className = 'reaction-picker';
+  picker.innerHTML = emojis.map(e => `<button data-emoji="${e}">${e}</button>`).join('');
+  document.body.appendChild(picker);
+  const rect = anchor.getBoundingClientRect();
+  picker.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - 300)) + 'px';
+  picker.style.top = Math.max(8, rect.top - 44) + 'px';
+  picker.querySelectorAll('button').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); toggleReaction(msgId, chId, b.dataset.emoji); closePickers(); }));
+  activePicker = picker;
+  setTimeout(() => document.addEventListener('click', closePickers, { once: true }), 0);
+}
+
+function closePickers() {
+  if (activePicker) { activePicker.remove(); activePicker = null; }
+  $$('.profile-card').forEach(p => p.remove());
+}
+
+function showProfileCard(anchor, userId) {
+  closePickers();
+  const user = getUser(userId);
+  const vibe = getVibe(user.vibe);
+  const color = user.color || avatarColor(user.name);
+  const card = document.createElement('div');
+  card.className = 'profile-card';
+  const labels = { online: 'В сети', idle: 'Не активен', offline: 'Не в сети', bot: 'Бот' };
+  let avStyle = `background:${color};--vibe-color:${vibe.color}`;
+  if (user.avatarNFT) {
+    const inst = getNFTInstance(user.avatarNFT);
+    if (inst) { const t = NFT_TYPES[inst.typeId]; if (t) avStyle = `background:${t.bgColor};--vibe-color:${vibe.color}`; }
+  }
+  card.innerHTML = `
+    <div class="avatar-big" style="${avStyle}">${renderAvatarHTML(user)}</div>
+    <div class="name">
+      ${escapeHtml(user.name)}
+      ${user.verified ? '<span class="verified-badge" title="Верифицирован">✓</span>' : ''}
+      ${user.isOld ? `<span class="old-pin" data-old="${user.oldNumber}">${user.oldNumber}</span>` : ''}
+      ${user.isAdmin ? '<span style="font-size:14px">👑</span>' : ''}
+      ${user.banned ? '<span class="msg-banned-tag">BANNED</span>' : ''}
+    </div>
+    <div class="status">${labels[user.status] || 'Не в сети'}</div>
+    <div class="vibe-line" style="--vibe-color:${vibe.color}"><span>${vibe.emoji}</span><span>${vibe.name}</span></div>
+    ${user.bio ? `<div class="bio">${escapeHtml(user.bio)}</div>` : ''}
+    ${user.fansy ? `<div class="fansy-line"><span class="fansy-icon">F</span><span>${formatFansy(user.fansy)} Fansy</span></div>` : ''}
+    ${user.registeredAt ? `<div class="reg-line">${formatRegFull(user.registeredAt)}</div>` : ''}
+  `;
+  document.body.appendChild(card);
+  const rect = anchor.getBoundingClientRect();
+  card.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - 310)) + 'px';
+  card.style.top = Math.min(rect.bottom + 8, window.innerHeight - 340) + 'px';
+  setTimeout(() => document.addEventListener('click', closePickers, { once: true }), 0);
+}
+
+/* ============================================================
+   PROFILE EDIT
+   ============================================================ */
+function openProfile() {
+  profileDraft = { ...state.users.me };
+  profileAvatarTab = 'emoji';
+  renderProfileEditor();
+  $('#profileOverlay').classList.add('visible');
+}
+function closeProfile() { $('#profileOverlay').classList.remove('visible'); profileDraft = null; }
+
+function renderProfileEditor() {
+  if (!profileDraft) return;
+  $('#profileName').value = profileDraft.name || '';
+  $('#profileBio').value = profileDraft.bio || '';
+  $('#profileRegInfo').textContent = profileDraft.registeredAt ? formatRegFull(profileDraft.registeredAt) : '';
+  renderProfilePreview();
+  renderColorSwatches();
+  renderStatusOptions();
+  renderVibeGrid();
+  renderAvatarTabs();
+  renderAvatarPicker();
+  renderNameCooldown();
+  renderPasswordSection();
+  updateSaveButton();
+}
+
+function renderNameCooldown() {
+  const cd = getUsernameCooldown(state.users.me);
+  const msg = $('#nameCooldownMsg');
+  const hint = $('#nameCooldownHint');
+  const inp = $('#profileName');
+  if (cd.ok) {
+    msg.textContent = '';
+    hint.textContent = '';
+    inp.disabled = false;
+  } else {
+    const dur = formatDuration(cd.remaining);
+    msg.textContent = `Можно сменить через ${dur}`;
+    hint.textContent = `— через ${dur}`;
+    // Don't disable input, just warn — we'll validate on save
+    inp.disabled = false;
+  }
+}
+
+function renderPasswordSection() {
+  const cd = getPasswordCooldown(state.users.me);
+  const msg = $('#passwordCooldownMsg');
+  const btn = $('#changePasswordBtn');
+  if (cd.ok) {
+    msg.textContent = '';
+    btn.disabled = false;
+  } else {
+    msg.textContent = `Можно сменить через ${formatDuration(cd.remaining)}`;
+    btn.disabled = true;
+  }
+}
+
+function changePassword() {
+  const current = $('#currentPassword').value;
+  const next = $('#newPassword').value;
+  if (!current || !next) { toast('❌ Заполните все поля'); return; }
+  if (next.length < 6) { toast('❌ Пароль минимум 6 символов'); return; }
+  const acc = state.accounts[state.currentEmail];
+  if (!acc) return;
+  if (acc.password !== current) { toast('❌ Неверный текущий пароль'); return; }
+  const cd = getPasswordCooldown(acc.profile || {});
+  if (!cd.ok) { toast(`❌ Можно сменить через ${formatDuration(cd.remaining)}`); return; }
+  acc.password = next;
+  if (!acc.profile) acc.profile = { ...state.users.me };
+  acc.profile.passwordChangedAt = now();
+  state.users.me.passwordChangedAt = now();
+  saveState();
+  $('#currentPassword').value = '';
+  $('#newPassword').value = '';
+  renderPasswordSection();
+  toast('✅ Пароль изменён');
+}
+
+function renderAvatarTabs() {
+  $$('.avatar-tab').forEach(t => t.classList.toggle('active', t.dataset.avtab === profileAvatarTab));
+}
+
+function renderProfilePreview() {
+  if (!profileDraft) return;
+  const vibe = getVibe(profileDraft.vibe);
+  const av = $('#profilePreviewAvatar');
+  if (profileDraft.avatarNFT) {
+    const inst = getNFTInstance(profileDraft.avatarNFT);
+    if (inst) { const t = NFT_TYPES[inst.typeId]; if (t) av.style.background = t.bgColor; }
+  } else {
+    av.style.background = profileDraft.color || avatarColor(profileDraft.name || '?');
+  }
+  av.style.setProperty('--vibe-color', vibe.color);
+  av.innerHTML = renderAvatarHTML(profileDraft);
+  $('#profilePreviewName').textContent = profileDraft.name || 'Без имени';
+  $('#profilePreviewVibe').textContent = `${vibe.emoji} ${vibe.name} — ${vibe.desc}`;
+  $('#profilePreviewVibe').style.color = vibe.color;
+}
+
+function renderColorSwatches() {
+  const box = $('#colorSwatches');
+  box.innerHTML = PROFILE_COLORS.map(c => `<div class="color-swatch ${profileDraft.color === c && !profileDraft.avatarNFT ? 'selected' : ''}" data-color="${c}" style="background:${c}"></div>`).join('');
+  box.querySelectorAll('.color-swatch').forEach(el => el.addEventListener('click', () => {
+    profileDraft.color = el.dataset.color;
+    profileDraft.avatarNFT = null;
+    renderProfilePreview();
+    renderColorSwatches();
+    renderAvatarPicker();
+    updateSaveButton();
+  }));
+}
+
+function renderAvatarPicker() {
+  const box = $('#avatarPicker');
+  if (profileAvatarTab === 'emoji') {
+    box.innerHTML = AVATAR_EMOJIS.map(e => `<button class="avatar-option ${profileDraft.avatar === e && !profileDraft.avatarNFT ? 'selected' : ''}" data-avatar="${e}">${e}</button>`).join('');
+    box.querySelectorAll('.avatar-option').forEach(btn => btn.addEventListener('click', () => {
+      profileDraft.avatar = profileDraft.avatar === btn.dataset.avatar ? null : btn.dataset.avatar;
+      profileDraft.avatarNFT = null;
+      renderAvatarPicker();
+      renderProfilePreview();
+      updateSaveButton();
+    }));
+  } else {
+    const owned = getUserNFTs('me');
+    if (!owned.length) { box.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--txt-2);font-size:12px">У тебя нет NFT. Купи в Маркете 🛒</div>`; return; }
+    box.innerHTML = owned.map(inst => {
+      const t = NFT_TYPES[inst.typeId];
+      const r = RARITY[t.rarity];
+      const thumb = nftThumbsReady ? nftThumbs[inst.typeId] : null;
+      return `<button class="avatar-option nft-av ${profileDraft.avatarNFT === inst.instanceId ? 'selected' : ''}" data-nft="${inst.instanceId}" style="--nft-bg:${t.bgColor};--nft-border:${r.color}">${thumb ? `<img src="${thumb}" alt="" draggable="false">` : `<span>${t.emoji}</span>`}</button>`;
+    }).join('');
+    box.querySelectorAll('.avatar-option').forEach(btn => btn.addEventListener('click', () => {
+      profileDraft.avatarNFT = profileDraft.avatarNFT === btn.dataset.nft ? null : btn.dataset.nft;
+      profileDraft.avatar = null;
+      renderAvatarPicker();
+      renderProfilePreview();
+      updateSaveButton();
+    }));
+  }
+}
+
+function renderStatusOptions() { $$('#statusOptions button').forEach(b => b.classList.toggle('selected', b.dataset.status === profileDraft.status)); }
+
+function renderVibeGrid() {
+  const grid = $('#vibeGrid');
+  grid.innerHTML = Object.entries(VIBES).map(([id, v]) => `<button class="vibe-option ${profileDraft.vibe === id ? 'selected' : ''}" data-vibe="${id}" style="--vibe-color:${v.color}"><span class="vibe-emoji">${v.emoji}</span><span class="vibe-info"><span class="vibe-name">${v.name}</span><span class="vibe-desc">${v.desc}</span></span></button>`).join('');
+  grid.querySelectorAll('.vibe-option').forEach(b => b.addEventListener('click', () => {
+    profileDraft.vibe = b.dataset.vibe;
+    renderProfilePreview();
+    renderVibeGrid();
+    updateSaveButton();
+  }));
+}
+
+function updateSaveButton() {
+  if (!profileDraft) return;
+  const orig = state.users.me;
+  const changed = profileDraft.name !== orig.name || profileDraft.bio !== orig.bio || profileDraft.color !== orig.color || profileDraft.avatar !== orig.avatar || profileDraft.avatarNFT !== orig.avatarNFT || profileDraft.status !== orig.status || profileDraft.vibe !== orig.vibe;
+  const valid = (profileDraft.name || '').trim().length > 0;
+  $('#saveProfile').disabled = !changed || !valid;
+}
+
+function saveProfile() {
+  if (!profileDraft) return;
+  const name = (profileDraft.name || '').trim();
+  if (!name) { toast('❌ Имя не может быть пустым'); return; }
+
+  // Validate username change
+  if (name !== state.users.me.name) {
+    const cd = getUsernameCooldown(state.users.me);
+    if (!cd.ok) { toast(`❌ Имя можно сменить через ${formatDuration(cd.remaining)}`); return; }
+    if (isUsernameTaken(name, state.currentEmail)) { toast('❌ Это имя уже занято'); return; }
+    profileDraft.usernameChangedAt = now();
+  }
+
+  state.users.me = { ...state.users.me, ...profileDraft, name, id: 'me' };
+  saveState();
+  renderAll();
+  closeProfile();
+  toast('Профиль сохранён ✨');
+}
+
+/* ============================================================
+   WALLET
+   ============================================================ */
+function animateNumber(el, from, to, duration = 800) {
+  const start = performance.now();
+  function tick(t) {
+    const p = Math.min((t - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = formatFansy(from + (to - from) * eased);
+    if (p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+let walletCardTiltInit = false;
+function initWalletCardTilt() {
+  if (walletCardTiltInit) return;
+  walletCardTiltInit = true;
+  const card = $('#fansyCard');
+  if (!card) return;
+  let raf = null;
+  card.addEventListener('mousemove', (e) => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = null;
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`;
+    });
+  });
+  card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+}
+
+function openWallet() {
+  const me = state.users.me;
+  if (!me) return;
+  $('#walletOverlay').classList.add('visible');
+  animateNumber($('#fansyBalance'), 0, me.fansy, 900);
+  $('#fansyCardName').textContent = (me.name || 'USER').toUpperCase();
+  $('#fansyCardId').textContent = '#0001';
+  $('#walletSendPanel').hidden = true;
+  $('#walletHistoryPanel').hidden = true;
+  renderSendTargets();
+  renderHistory();
+  initWalletCardTilt();
+}
+
+function renderSendTargets() {
+  const sel = $('#walletSendTo');
+  const targets = Object.values(state.users).filter(u => u && u.id !== 'me');
+  sel.innerHTML = '<option value="">Выберите получателя</option>' + targets.map(u => `<option value="${u.id}">${escapeHtml(u.name)}</option>`).join('');
+}
+
+function renderHistory() {
+  const list = $('#walletHistoryList');
+  const txs = (state.transactions || []).slice(0, 30);
+  if (!txs.length) { list.innerHTML = '<div class="wallet-empty">Пока нет операций</div>'; return; }
+  list.innerHTML = txs.map(t => {
+    const isIn = (t.to === 'me' && t.type !== 'mint');
+    const isMint = t.type === 'mint';
+    const isNFT = t.type === 'nft_buy' || t.type === 'nft_sell';
+    const icon = isNFT ? (t.type === 'nft_buy' ? '💎' : '🏷️') : isMint ? '💎' : isIn ? '↓' : '↑';
+    const cls = isMint ? 'mint' : (isIn || t.type === 'nft_sell') ? 'in' : 'out';
+    let name;
+    if (isNFT) name = `${t.type === 'nft_buy' ? 'Покупка' : 'Продажа'}: ${t.nftName}`;
+    else if (isMint) name = 'Накрутка от админа';
+    else if (isIn) name = `От ${getUser(t.from).name}`;
+    else name = `Для ${getUser(t.to).name}`;
+    const amountClass = (isIn || isMint || t.type === 'nft_sell') ? 'pos' : 'neg';
+    const sign = (isIn || isMint || t.type === 'nft_sell') ? '+' : '−';
+    const dt = new Date(t.ts);
+    const timeStr = dt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + ' • ' + dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+    return `<div class="wallet-tx">
+      <div class="wallet-tx-icon ${cls}">${icon}</div>
+      <div class="wallet-tx-info"><div class="wallet-tx-name">${escapeHtml(name)}</div><div class="wallet-tx-time">${timeStr}</div></div>
+      <div class="wallet-tx-amount ${amountClass}">${sign}${formatFansy(t.amount)} F</div>
+    </div>`;
+  }).join('');
+}
+
+function transferFansy(fromId, toId, amount) {
+  amount = roundFansy(amount);
+  if (!amount || amount <= 0) return { error: 'Неверная сумма' };
+  if (fromId === toId) return { error: 'Нельзя отправить себе' };
+  const from = fromId === 'me' ? state.users.me : state.users[fromId];
+  const to = toId === 'me' ? state.users.me : state.users[toId];
+  if (!from || !to) return { error: 'Получатель не найден' };
+  if (roundFansy(from.fansy) < amount) return { error: 'Недостаточно Fansy' };
+  from.fansy = roundFansy((from.fansy || 0) - amount);
+  to.fansy = roundFansy((to.fansy || 0) + amount);
+  if (!state.transactions) state.transactions = [];
+  state.transactions.unshift({ from: fromId, to: toId, amount, ts: now(), type: 'send' });
+  if (state.transactions.length > 100) state.transactions.length = 100;
+  saveState();
+  return { success: true };
+}
+
+function mintFansy(toId, amount) {
+  if (!isAdmin()) return { error: 'Только для админа' };
+  amount = roundFansy(amount);
+  if (!amount || amount <= 0) return { error: 'Неверная сумма' };
+  const target = toId === 'me' ? state.users.me : state.users[toId];
+  if (!target) return { error: 'Не найден' };
+  target.fansy = roundFansy((target.fansy || 0) + amount);
+  if (!state.transactions) state.transactions = [];
+  state.transactions.unshift({ from: 'admin', to: toId, amount, ts: now(), type: 'mint' });
+  if (state.transactions.length > 100) state.transactions.length = 100;
+  saveState();
+  return { success: true };
+}
+
+/* ============================================================
+   ADMIN PANEL
+   ============================================================ */
+function openAdmin() {
+  if (!isAdmin()) { toast('❌ Только для админов'); return; }
+  $('#adminOverlay').classList.add('visible');
+  renderAdmin();
+}
+
+function renderAdmin() {
+  const users = Object.values(state.users).filter(u => u);
+  $('#statUsers').textContent = users.length;
+  const totalFansy = users.reduce((s, u) => s + roundFansy(u.fansy || 0), 0);
+  $('#statFansy').textContent = formatFansy(totalFansy);
+  $('#statNfts').textContent = state.nftInstances.filter(n => n.ownerId !== null).length;
+
+  const mintSel = $('#mintTarget');
+  mintSel.innerHTML = '<option value="me">Себе (админ)</option>' + users.filter(u => u.id !== 'me').map(u => `<option value="${u.id}">${escapeHtml(u.name)}</option>`).join('');
+
+  const nftTarget = $('#nftMintTarget');
+  nftTarget.innerHTML = '<option value="me">Себе (админ)</option>' + users.filter(u => u.id !== 'me').map(u => `<option value="${u.id}">${escapeHtml(u.name)}</option>`).join('');
+
+  const nftType = $('#nftMintType');
+  nftType.innerHTML = Object.entries(NFT_TYPES).map(([id, t]) => `<option value="${id}">${t.name} (${formatFansy(t.price)} F)</option>`).join('');
+
+  const bSel = $('#broadcastChannel');
+  let opts = '';
+  for (const srvId in state.channels) {
+    for (const ch of state.channels[srvId]) {
+      if (ch.type === 'text') opts += `<option value="${ch.id}">#${escapeHtml(ch.name)}</option>`;
+    }
+  }
+  bSel.innerHTML = opts;
+
+  // User management list
+  const userList = $('#adminUsersList');
+  userList.innerHTML = users.map(u => {
+    const av = renderAvatarHTML(u);
+    const color = u.color || avatarColor(u.name);
+    return `<div class="admin-user-row" data-user-id="${u.id}">
+      <div class="admin-user-avatar" style="background:${color}">${av}</div>
+      <div class="admin-user-info">
+        <div class="admin-user-name">
+          ${escapeHtml(u.name)}${u.id === 'me' ? ' (вы)' : ''}
+          ${u.verified ? '<span class="verified-badge" style="width:12px;height:12px;font-size:8px">✓</span>' : ''}
+          ${u.isOld ? `<span class="old-pin" data-old="${u.oldNumber}" style="min-width:14px;height:14px;padding:0 3px;font-size:8px">${u.oldNumber}</span>` : ''}
+        </div>
+        <div class="admin-user-meta">${formatFansy(u.fansy)} F · ${u.status}${u.banned ? ' · 🚫 BANNED' : ''}</div>
+      </div>
+      <div class="admin-user-actions">
+        <button class="admin-act ${u.banned ? 'active red' : ''}" data-act="ban" data-user="${u.id}" title="Бан">🚫</button>
+        <button class="admin-act ${u.verified ? 'active blue' : ''}" data-act="verify" data-user="${u.id}" title="Верификация">✓</button>
+        <button class="admin-act ${u.isOld ? 'active gold' : ''}" data-act="old" data-user="${u.id}" title="Олд">⚜</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function adminToggleBan(userId) {
+  if (!isAdmin()) return;
+  const u = userId === 'me' ? state.users.me : state.users[userId];
+  if (!u) return;
+  u.banned = !u.banned;
+  saveState();
+  toast(u.banned ? `🚫 ${u.name} забанен` : `✅ ${u.name} разбанен`);
+  renderAdmin();
+  renderAll();
+}
+
+function adminToggleVerify(userId) {
+  if (!isAdmin()) return;
+  const u = userId === 'me' ? state.users.me : state.users[userId];
+  if (!u) return;
+  u.verified = !u.verified;
+  saveState();
+  toast(u.verified ? `✓ ${u.name} верифицирован` : `${u.name}: верификация снята`);
+  renderAdmin();
+  renderAll();
+}
+
+function adminToggleOld(userId) {
+  if (!isAdmin()) return;
+  const u = userId === 'me' ? state.users.me : state.users[userId];
+  if (!u) return;
+  if (u.isOld) {
+    u.isOld = false;
+    u.oldNumber = 0;
+    toast(`${u.name}: статус олда снят`);
+  } else {
+    if (!state.oldCounter) state.oldCounter = 0;
+    state.oldCounter++;
+    u.isOld = true;
+    u.oldNumber = state.oldCounter;
+    toast(`⚜ ${u.name} → Old #${state.oldCounter}`);
+  }
+  saveState();
+  renderAdmin();
+  renderAll();
+}
+
+/* ============================================================
+   MISC
+   ============================================================ */
+function showTyping(text) { $('#typingText').textContent = text; $('#typingIndicator').classList.add('visible'); }
+function hideTyping() { $('#typingIndicator').classList.remove('visible'); }
+
+function toast(text) {
+  const container = $('#toastContainer');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = text;
+  container.appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 2500);
+}
+
+function applyTheme() {
+  document.body.dataset.theme = state.theme;
+  $('#themeToggle').classList.toggle('on', state.theme === 'dark');
+}
+function toggleTheme() { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); saveState(); }
+
+function applyPixelation() {
+  const v = parseInt(state.pixelation) || 0;
+  const root = document.documentElement;
+  if (v === 0) { root.style.setProperty('--pixel-blur', '0px'); root.style.setProperty('--pixel-contrast', '1'); }
+  else { root.style.setProperty('--pixel-blur', (v * 0.15) + 'px'); root.style.setProperty('--pixel-contrast', (1 + v * 0.05).toString()); }
+  const labels = ['Выкл','Мин','Мин+','Легко','Легко+','Средне','Средне+','Сильно','Сильно+','Пиксель','Макс'];
+  $('#pixelLabel').textContent = ' — ' + (labels[v] || v);
+}
+
+function initEmojiPicker() {
+  const grid = $('#emojiGrid');
+  const emojis = ['😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗','😙','😚','😋','😛','😝','😜','🤪','🤨','🧐','🤓','😎','🥳','😏','😒','😞','😔','😟','😕','🙁','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤯','😳','🥵','🥶','😱','😨','😰','😥','😓','🤗','🤔','🤭','🤫','🤥','😶','😐','😑','😬','🙄','😯','😦','😧','😮','😲','🥱','😴','🤤','😪','😵','🤐','🥴','🤢','🤮','🤧','😷','🤒','🤕','🤑','🤠','😈','👿','👹','👺','🤡','💩','👻','💀','☠️','👍','👎','👌','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','👇','☝️','✋','🤚','🖐','❤️','🧡','💛','💚','💙','💜','🖤','🤍','💔','❣️','💕','💞','💓','💗','💖','💘','🔥','✨','⭐','🌟','💫','💥','💯','🎉','🎊','🎈','🎁','🏆','🥇','🥈','🥉','⚡'];
+  grid.innerHTML = emojis.map(e => `<button data-emoji="${e}">${e}</button>`).join('');
+  grid.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    const input = $('#messageInput');
+    input.value += b.dataset.emoji;
+    input.dispatchEvent(new Event('input'));
+    input.focus();
+    $('#emojiPicker').classList.remove('visible');
+  }));
+}
+
+let callTimer = null;
+function startCall() {
+  const ch = currentChannel();
+  if (!ch || (ch.type !== 'dm' && ch.type !== 'text')) return;
+  const user = ch.type === 'dm' ? getUser(ch.userId) : { name: ch.name, color: '#6366f1', avatar: null };
+  const color = user.color || avatarColor(user.name);
+  $('#callAvatar').innerHTML = renderAvatarHTML(user);
+  $('#callAvatar').style.background = color;
+  $('#callName').textContent = user.name;
+  $('#callStatus').textContent = 'Соединение...';
+  $('#callOverlay').classList.add('visible');
+  setTimeout(() => {
+    $('#callStatus').textContent = '00:00';
+    let sec = 0;
+    callTimer = setInterval(() => { sec++; $('#callStatus').textContent = `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`; }, 1000);
+  }, 2000);
+}
+function endCall() { clearInterval(callTimer); $('#callOverlay').classList.remove('visible'); toast('Звонок завершён'); }
+
+function addServer() {
+  const name = prompt('Название сервера:');
+  if (!name || !name.trim()) return;
+  const id = 'srv-' + uid();
+  state.servers.push({ id, name: name.trim(), icon: initials(name.trim()), color: avatarColor(name), type: 'server' });
+  state.channels[id] = [{ id: id + '-general', name: 'general', type: 'text', topic: 'Общий чат' }];
+  saveState();
+  renderRail();
+  toast(`Сервер "${name}" создан`);
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+function bindEvents() {
+  $$('.auth-tab').forEach(t => t.addEventListener('click', () => switchAuthTab(t.dataset.tab)));
+  $('#loginForm').addEventListener('submit', (e) => { e.preventDefault(); hideAuthError(); login($('#loginEmail').value.trim().toLowerCase(), $('#loginPassword').value); });
+  $('#registerForm').addEventListener('submit', (e) => { e.preventDefault(); hideAuthError(); register($('#regEmail').value.trim().toLowerCase(), $('#regName').value.trim(), $('#regPassword').value); });
+
+  $('#openSettings').addEventListener('click', () => {
+    $('#accountEmailDisplay').textContent = state.currentEmail || '';
+    $('#adminGroup').style.display = isAdmin() ? 'block' : 'none';
+    $('#settingsOverlay').classList.add('visible');
+  });
+  $('#closeSettings').addEventListener('click', () => $('#settingsOverlay').classList.remove('visible'));
+  $('#settingsOverlay').addEventListener('click', (e) => { if (e.target.id === 'settingsOverlay') $('#settingsOverlay').classList.remove('visible'); });
+  $('#themeToggle').addEventListener('click', toggleTheme);
+  $('#compactToggle').addEventListener('click', () => {
+    state.compact = !state.compact;
+    $('#compactToggle').classList.toggle('on', state.compact);
+    document.body.classList.toggle('compact', state.compact);
+    saveState();
+  });
+  $('#soundToggle').addEventListener('click', () => {
+    state.sound = !state.sound;
+    $('#soundToggle').classList.toggle('on', state.sound);
+    saveState();
+  });
+  $('#notifToggle').addEventListener('click', async () => {
+    if (!state.notifications) {
+      if (!('Notification' in window)) { toast('❌ Уведомления не поддерживаются'); return; }
+      if (Notification.permission === 'denied') { toast('❌ Уведомления запрещены в браузере'); return; }
+      if (Notification.permission !== 'granted') {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') { toast('❌ Не разрешено'); return; }
+      }
+      state.notifications = true;
+      $('#notifToggle').classList.add('on');
+      toast('✅ Уведомления включены');
+    } else {
+      state.notifications = false;
+      $('#notifToggle').classList.remove('on');
+      toast('Уведомления выключены');
+    }
+    saveState();
+  });
+  $('#pixelSlider').addEventListener('input', (e) => { state.pixelation = parseInt(e.target.value); applyPixelation(); saveState(); });
+  $('#openAdminBtn').addEventListener('click', () => { $('#settingsOverlay').classList.remove('visible'); openAdmin(); });
+  $('#quickAdmin').addEventListener('click', openAdmin);
+  $('#logoutBtn').addEventListener('click', () => {
+    if (!confirm('Выйти?')) return;
+    $('#settingsOverlay').classList.remove('visible');
+    logout();
+  });
+  $('#resetBtn').addEventListener('click', () => {
+    if (!confirm('Удалить ВСЕ данные?')) return;
+    ['mefine-v7','mefine-v6','mefine-v5','mefine-v4','mefine-state-v3','mefine-version'].forEach(k => localStorage.removeItem(k));
+    location.reload();
+  });
+
+  $('#search').addEventListener('input', renderSidebar);
+
+  $('#userBarInfo').addEventListener('click', openProfile);
+  $('#closeProfile').addEventListener('click', closeProfile);
+  $('#cancelProfile').addEventListener('click', closeProfile);
+  $('#saveProfile').addEventListener('click', saveProfile);
+  $('#profileOverlay').addEventListener('click', (e) => { if (e.target.id === 'profileOverlay') closeProfile(); });
+  $('#profileName').addEventListener('input', (e) => { if (profileDraft) { profileDraft.name = e.target.value; renderProfilePreview(); updateSaveButton(); } });
+  $('#profileBio').addEventListener('input', (e) => { if (profileDraft) { profileDraft.bio = e.target.value; updateSaveButton(); } });
+  $$('#statusOptions button').forEach(b => b.addEventListener('click', () => { if (!profileDraft) return; profileDraft.status = b.dataset.status; renderStatusOptions(); updateSaveButton(); }));
+  $$('.avatar-tab').forEach(t => t.addEventListener('click', () => { profileAvatarTab = t.dataset.avtab; renderAvatarTabs(); renderAvatarPicker(); }));
+  $('#changePasswordBtn').addEventListener('click', changePassword);
+
+  $('#openWallet').addEventListener('click', openWallet);
+  $('#closeWallet').addEventListener('click', () => $('#walletOverlay').classList.remove('visible'));
+  $('#walletOverlay').addEventListener('click', (e) => { if (e.target.id === 'walletOverlay') $('#walletOverlay').classList.remove('visible'); });
+  $('#walletSend').addEventListener('click', () => { $('#walletSendPanel').hidden = false; $('#walletHistoryPanel').hidden = true; $('#walletSendAmount').value = ''; renderSendTargets(); });
+  $('#walletHistory').addEventListener('click', () => { $('#walletHistoryPanel').hidden = false; $('#walletSendPanel').hidden = true; renderHistory(); });
+  $('#walletSendCancel').addEventListener('click', () => $('#walletSendPanel').hidden = true);
+  $('#walletSendConfirm').addEventListener('click', () => {
+    const toId = $('#walletSendTo').value;
+    const amount = parseFloat($('#walletSendAmount').value) || 0;
+    if (!toId) { toast('❌ Выберите получателя'); return; }
+    const r = transferFansy('me', toId, amount);
+    if (r.error) { toast('❌ ' + r.error); return; }
+    toast(`✅ Отправлено ${formatFansy(amount)} F → ${getUser(toId).name}`);
+    animateNumber($('#fansyBalance'), state.users.me.fansy + amount, state.users.me.fansy, 500);
+    $('#walletSendPanel').hidden = true;
+    renderUserBar();
+    renderHistory();
+  });
+
+  $('#nftDetailOverlay').addEventListener('click', (e) => {
+    if (e.target.id === 'nftDetailOverlay') closeNFTDetail();
+  });
+
+  $('#closeAdmin').addEventListener('click', () => $('#adminOverlay').classList.remove('visible'));
+  $('#adminOverlay').addEventListener('click', (e) => { if (e.target.id === 'adminOverlay') $('#adminOverlay').classList.remove('visible'); });
+  $('#mintBtn').addEventListener('click', () => {
+    const toId = $('#mintTarget').value;
+    const amount = parseFloat($('#mintAmount').value) || 0;
+    const r = mintFansy(toId, amount);
+    if (r.error) { toast('❌ ' + r.error); return; }
+    toast(`💎 +${formatFansy(amount)} F → ${toId === 'me' ? 'себе' : getUser(toId).name}`);
+    renderUserBar();
+    renderAdmin();
+    if ($('#walletOverlay').classList.contains('visible')) { animateNumber($('#fansyBalance'), 0, state.users.me.fansy, 800); renderHistory(); }
+  });
+  $('#nftMintBtn').addEventListener('click', () => {
+    if (!isAdmin()) return;
+    const toId = $('#nftMintTarget').value;
+    const typeId = $('#nftMintType').value;
+    const inst = mintNFT(typeId, toId);
+    if (toId === 'me') { if (!state.users.me.ownedNFTs) state.users.me.ownedNFTs = []; state.users.me.ownedNFTs.push(inst.instanceId); }
+    else { const target = state.users[toId]; if (target) { if (!target.ownedNFTs) target.ownedNFTs = []; target.ownedNFTs.push(inst.instanceId); } }
+    saveState();
+    toast(`🎁 ${NFT_TYPES[typeId].name} #${inst.serial} → ${toId === 'me' ? 'себе' : getUser(toId).name}`);
+    renderAll();
+    renderAdmin();
+  });
+  $('#broadcastBtn').addEventListener('click', () => {
+    if (!isAdmin()) return;
+    const chId = $('#broadcastChannel').value;
+    const text = $('#broadcastMessage').value.trim();
+    if (!text) { toast('❌ Введите текст'); return; }
+    getMessages(chId).push({ id: uid(), authorId: 'bot', content: `📢 **ADMIN:** ${text}`, ts: now(), reactions: [] });
+    $('#broadcastMessage').value = '';
+    saveState();
+    if (state.currentChannel === chId) renderMessages();
+    toast('✅ Рассылка отправлена');
+  });
+
+  // Admin user actions delegation
+  $('#adminUsersList').addEventListener('click', (e) => {
+    const btn = e.target.closest('.admin-act');
+    if (!btn) return;
+    const act = btn.dataset.act;
+    const userId = btn.dataset.user;
+    if (act === 'ban') adminToggleBan(userId);
+    else if (act === 'verify') adminToggleVerify(userId);
+    else if (act === 'old') adminToggleOld(userId);
+  });
+
+  const input = $('#messageInput'), sendBtn = $('#sendBtn');
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 200) + 'px';
+    sendBtn.disabled = !input.value.trim() || (state.users.me && state.users.me.banned);
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    if (e.key === 'Escape') { state.replyTo = null; updateReplyBar(); }
+  });
+  sendBtn.addEventListener('click', sendMessage);
+  $('#cancelReply').addEventListener('click', () => { state.replyTo = null; updateReplyBar(); });
+
+  $('#emojiBtn').addEventListener('click', (e) => { e.stopPropagation(); $('#emojiPicker').classList.toggle('visible'); });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#emojiPicker') && !e.target.closest('#emojiBtn')) $('#emojiPicker').classList.remove('visible');
+  });
+
+  $('#toggleMembers').addEventListener('click', () => $('#membersPanel').classList.toggle('hidden'));
+  $('#mobileMenuBtn').addEventListener('click', () => $('#app').classList.toggle('mobile-menu-open'));
+  $('#mobileMenuBackdrop').addEventListener('click', () => $('#app').classList.remove('mobile-menu-open'));
+
+  $('#startCall').addEventListener('click', startCall);
+  $('#callEnd').addEventListener('click', endCall);
+  $('#callMute').addEventListener('click', (e) => { e.currentTarget.classList.toggle('muted'); toast(e.currentTarget.classList.contains('muted') ? 'Микрофон выключен' : 'Микрофон включён'); });
+  $('#callOverlay').addEventListener('click', (e) => { if (e.target.id === 'callOverlay') endCall(); });
+
+  const msgs = $('#messages');
+  msgs.addEventListener('scroll', () => {
+    const atBottom = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 100;
+    $('#scrollBottom').classList.toggle('visible', !atBottom);
+  }, { passive: true });
+  $('#scrollBottom').addEventListener('click', () => msgs.scrollTop = msgs.scrollHeight);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closePickers();
+      $('#settingsOverlay').classList.remove('visible');
+      $('#emojiPicker').classList.remove('visible');
+      if ($('#profileOverlay').classList.contains('visible')) closeProfile();
+      if ($('#walletOverlay').classList.contains('visible')) $('#walletOverlay').classList.remove('visible');
+      if ($('#adminOverlay').classList.contains('visible')) $('#adminOverlay').classList.remove('visible');
+      if ($('#nftDetailOverlay').classList.contains('visible')) closeNFTDetail();
+    }
+    if (e.ctrlKey && e.shiftKey && e.key === 'A' && isAdmin()) { e.preventDefault(); openAdmin(); }
+  });
+  document.addEventListener('dblclick', (e) => { if (e.target.closest('#userBarInfo') && isAdmin()) openAdmin(); });
+
+  window.addEventListener('resize', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 200) + 'px';
+  });
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function startApp() {
+  $('#authScreen').style.display = 'none';
+  $('#app').classList.remove('hidden');
+  applyTheme();
+  applyPixelation();
+  document.body.classList.toggle('compact', state.compact);
+  $('#compactToggle').classList.toggle('on', state.compact);
+  $('#soundToggle').classList.toggle('on', state.sound);
+  $('#notifToggle').classList.toggle('on', state.notifications);
+  $('#pixelSlider').value = state.pixelation || 0;
+  renderAll();
+  setTimeout(() => {
+    const ch = currentChannel();
+    if (ch && (ch.type === 'text' || ch.type === 'dm') && !(state.users.me && state.users.me.banned)) $('#messageInput').focus();
+  }, 100);
+  setTimeout(initNFTThumbnails, 300);
+}
+
+function init() {
+  initEmojiPicker();
+  bindEvents();
+  if (state.currentEmail && state.accounts[state.currentEmail]) {
+    state.users.me = { id: 'me', ...state.accounts[state.currentEmail].profile };
+    startApp();
+    setTimeout(() => toast('✨ С возвращением!'), 400);
+  } else {
+    $('#authScreen').style.display = 'flex';
+    $('#app').classList.add('hidden');
+  }
+}
+
+init();
+</script>
+</body>
+</html>
